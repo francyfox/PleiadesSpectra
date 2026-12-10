@@ -34,6 +34,12 @@ The extension loads no code from a server: everything it runs by itself is in th
 - Camera video is sent to the Spectra server set in the extension settings.
 - Crash reports and startup timings are sent to Sentry. The user can turn this off in the popup settings.
 
+## Terms of use
+
+Add this to the end of the store description:
+
+> For users 18 and older. Not a medical tool. Do not use it to judge the emotions of people at work or in education. Terms of use: https://github.com/francyfox/PleiadesSpectra/blob/main/TERMS.md
+
 ## Notes for the reviewer
 
 The extension needs the Spectra server to read gestures. Before submitting, add here either the steps to run it (see `README.md`) or the address of a test server.

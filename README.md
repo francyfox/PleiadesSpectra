@@ -103,6 +103,17 @@ bun run dev          # server (3001), demo (4010) and the extension in a dev bro
 Without Docker in production mode: `bun run build`, then `cd apps/server/dist && bun install --production && bun index.js`
 (the SDK is not in the bundle, it loads a native library).
 
+### Option C: the built server from a release
+
+No need to clone the repository: take `spectra-<version>-server.zip` from the
+[latest release](https://github.com/francyfox/PleiadesSpectra/releases/latest) and unpack it. You need
+[Bun](https://bun.sh) and `ffmpeg`. In the unpacked folder put your key into `.env`, then:
+
+```sh
+bun install --production
+bun index.js
+```
+
 ## 2. Load the extension
 
 ```sh
@@ -154,7 +165,7 @@ reaction("scroll")
 
 ## Consent and data handling
 
-Full privacy policy: [PRIVACY.md](PRIVACY.md).
+Full privacy policy: [PRIVACY.md](PRIVACY.md). Terms of use: [TERMS.md](TERMS.md). For adults (18+) only.
 
 - The camera is off until a script you installed needs it; a red dot and Beta, the mascot, show whenever it runs, and
   one click pauses it.
@@ -179,3 +190,7 @@ bun run e2e           # Playwright in a real Chrome (google-chrome-stable, or se
 
 Aliases: in `apps/wxt` `@/…` is `apps/wxt/src`; in `apps/server` `#lib/…` and `#modules/…` are under `src/`.
 Workspace packages are imported by name (`@repo/…`).
+
+## License
+
+[Unlicense](LICENSE): public domain. This covers the code of this project; the SmartSpectra SDK has its own terms.

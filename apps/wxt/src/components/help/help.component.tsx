@@ -14,10 +14,12 @@ import {
 	type HelpRow,
 	type HelpTab,
 	headerFields,
+	type PrivacySection,
 	privacySections,
 	promptExamples,
 	reactionActions,
 	reactionTriggers,
+	termsSections,
 } from "./help.model";
 
 const tabId = (tab: HelpTab) => `help-tab-${tab}`;
@@ -254,14 +256,10 @@ function ReactionsPanel() {
 	);
 }
 
-function PrivacyPanel() {
+function Sections(props: { sections: PrivacySection[] }) {
 	return (
-		<HelpPanel tab="privacy" x-show="isPrivacyTab" x-cloak="">
-			<p>
-				What the camera sees, where it goes and what you control. Short and
-				complete.
-			</p>
-			{privacySections.map((section) => (
+		<>
+			{props.sections.map((section) => (
 				<>
 					<h3 safe>{section.title}</h3>
 					<ul>
@@ -271,6 +269,49 @@ function PrivacyPanel() {
 					</ul>
 				</>
 			))}
+		</>
+	);
+}
+
+function PrivacyPanel() {
+	return (
+		<HelpPanel tab="privacy" x-show="isPrivacyTab" x-cloak="">
+			<p>
+				What the camera sees, where it goes and what you control. Short and
+				complete.
+			</p>
+			<Sections sections={privacySections} />
+		</HelpPanel>
+	);
+}
+
+function TermsPanel() {
+	return (
+		<HelpPanel tab="terms" x-show="isTermsTab" x-cloak="">
+			<p>
+				By using the extension you accept these terms. They are the terms of
+				this project, not of Presage Technologies.
+			</p>
+			<Sections sections={termsSections} />
+			<p>
+				Full text:{" "}
+				<a
+					href="https://github.com/francyfox/PleiadesSpectra/blob/main/TERMS.md"
+					target="_blank"
+					rel="noreferrer"
+				>
+					TERMS.md
+				</a>
+				. Questions go to the{" "}
+				<a
+					href="https://github.com/francyfox/PleiadesSpectra/issues"
+					target="_blank"
+					rel="noreferrer"
+				>
+					project's issues page
+				</a>
+				.
+			</p>
 		</HelpPanel>
 	);
 }
@@ -396,6 +437,13 @@ export function HelpDialog() {
 					Privacy
 				</Tab>
 				<Tab
+					{...tabAttributes("terms")}
+					x-on:click="selectHelpTab"
+					x-bind:aria-selected="termsTabSelected"
+				>
+					Terms
+				</Tab>
+				<Tab
 					{...tabAttributes("developer")}
 					x-on:click="selectHelpTab"
 					x-bind:aria-selected="developerTabSelected"
@@ -409,6 +457,7 @@ export function HelpDialog() {
 				<CameraPanel />
 				<ReactionsPanel />
 				<PrivacyPanel />
+				<TermsPanel />
 				<DeveloperPanel />
 			</div>
 		</Dialog>

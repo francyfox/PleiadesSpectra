@@ -37,6 +37,9 @@ function createHelpData() {
 		get isPrivacyTab() {
 			return this.helpTab === "privacy";
 		},
+		get isTermsTab() {
+			return this.helpTab === "terms";
+		},
 		get isDeveloperTab() {
 			return this.helpTab === "developer";
 		},
@@ -51,6 +54,9 @@ function createHelpData() {
 		},
 		get privacyTabSelected() {
 			return String(this.helpTab === "privacy");
+		},
+		get termsTabSelected() {
+			return String(this.helpTab === "terms");
 		},
 		get developerTabSelected() {
 			return String(this.helpTab === "developer");

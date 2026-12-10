@@ -3,6 +3,7 @@ export type HelpTab =
 	| "camera"
 	| "reactions"
 	| "privacy"
+	| "terms"
 	| "developer";
 
 export function isHelpTab(value: unknown): value is HelpTab {
@@ -11,6 +12,7 @@ export function isHelpTab(value: unknown): value is HelpTab {
 		value === "camera" ||
 		value === "reactions" ||
 		value === "privacy" ||
+		value === "terms" ||
 		value === "developer"
 	);
 }
@@ -329,6 +331,47 @@ export const privacySections: PrivacySection[] = [
 		title: "Not a medical tool",
 		points: [
 			"The pulse is a rough estimate from video. It does not diagnose, treat or judge your health, and scripts must not do that either. Blink detection is experimental.",
+		],
+	},
+];
+
+/** The same rules as TERMS.md in the repository, shortened for the extension: change both together. */
+export const termsSections: PrivacySection[] = [
+	{
+		title: "Who may use it",
+		points: [
+			"You must be at least 18 years old.",
+			"Point the camera only at yourself, or at an adult who knows about it and has agreed.",
+		],
+	},
+	{
+		title: "What you must not do",
+		points: [
+			"Use it to diagnose or treat a disease or condition, or to make any medical decision.",
+			"Use it to infer the emotions of people at work or in education.",
+			"Use it or its results to make or support decisions about a person’s employment, insurance, credit, housing, education, eligibility for benefits, truthfulness or credibility, or in law enforcement, immigration or border control.",
+			"Watch or measure anyone secretly or without the consent the law requires.",
+			"Reverse engineer, decompile or try to extract the source code, models or algorithms of the SmartSpectra SDK or other Presage technology, except where the law expressly permits it.",
+		],
+	},
+	{
+		title: "Not a medical tool",
+		points: [
+			"The pulse, gestures and expressions are estimates from video and may be wrong. They are not medical advice. In an emergency call your local emergency number.",
+		],
+	},
+	{
+		title: "Scripts",
+		points: [
+			"A script runs on the websites it names and can act on them. You choose which scripts to install and you are responsible for what they do.",
+		],
+	},
+	{
+		title: "No warranty and no liability",
+		points: [
+			"To the extent the law permits, Pleiades Spectra, including the Presage technology in it, is provided “as is”, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy and non-infringement.",
+			"To the extent the law permits, neither the author of Pleiades Spectra nor Presage Technologies is liable for any damages or losses that arise from using it or from not being able to use it.",
+			"Nothing here limits rights that the law of your country gives you and does not allow to be waived.",
 		],
 	},
 ];
