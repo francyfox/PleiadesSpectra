@@ -3,6 +3,10 @@ import {
 	DEFAULT_SERVER_URL,
 	normalizeServerUrl,
 } from "./server-address/server-address.utils";
+import {
+	toVideoCompression,
+	type VideoCompression,
+} from "./video-encoder/video-compression.model";
 
 const SHOW_LOGS_KEY = "showLogs";
 export const PLUGINS_ENABLED_KEY = "pluginsEnabled";
@@ -38,4 +42,17 @@ export async function loadServerUrl(): Promise<string> {
 
 export async function saveServerUrl(url: string): Promise<void> {
 	await browser.storage.local.set({ [SERVER_URL_KEY]: url });
+}
+
+const COMPRESSION_KEY = "videoCompression";
+
+export async function loadCompression(): Promise<VideoCompression> {
+	const stored = await browser.storage.local.get(COMPRESSION_KEY);
+	return toVideoCompression(stored[COMPRESSION_KEY]);
+}
+
+export async function saveCompression(
+	compression: VideoCompression,
+): Promise<void> {
+	await browser.storage.local.set({ [COMPRESSION_KEY]: compression });
 }

@@ -46,6 +46,7 @@ import {
 	registerInstalledPlugins,
 } from "../plugins/register";
 import {
+	loadCompression,
 	loadPluginsEnabled,
 	loadServerUrl,
 	loadShowLogs,
@@ -64,6 +65,7 @@ import {
 	createSignalService,
 	type SignalService,
 } from "../signals/signals.service";
+import { DEFAULT_COMPRESSION } from "../video-encoder/video-compression.model";
 import { resolvePluginDisplayName } from "./display-name";
 import {
 	createVitalShowService,
@@ -133,12 +135,19 @@ async function printInActiveTab(message: PageConsoleMessage): Promise<void> {
 export function startBackground(): void {
 	let showLogs = false;
 	let serverUrl = DEFAULT_SERVER_URL;
+	let compression = DEFAULT_COMPRESSION;
 	const refreshServerUrl = () =>
 		void loadServerUrl().then((url) => {
 			serverUrl = url;
 		});
 	refreshServerUrl();
 	browser.storage.onChanged.addListener(refreshServerUrl);
+	const refreshCompression = () =>
+		void loadCompression().then((chosen) => {
+			compression = chosen;
+		});
+	refreshCompression();
+	browser.storage.onChanged.addListener(refreshCompression);
 	const refreshShowLogs = () =>
 		void loadShowLogs().then((enabled) => {
 			showLogs = enabled;
@@ -168,6 +177,7 @@ export function startBackground(): void {
 		signals: () => signals?.signalsForNewSession() ?? [],
 		wantsMask: () => maskWanted,
 		serverUrl: () => serverUrl,
+		compression: () => compression,
 	});
 	const camera = createCameraController({
 		open: () => {

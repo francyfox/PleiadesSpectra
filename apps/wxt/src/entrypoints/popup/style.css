@@ -56,8 +56,32 @@ body {
 	font-size: 14px;
 }
 
+.popup__view {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.popup__gear {
+	margin-left: auto;
+}
+
+.popup__input-row {
+	display: flex;
+	gap: 8px;
+}
+
+.popup__select {
+	font: inherit;
+	font-size: 14px;
+	color: var(--ui-fg);
+	background: var(--ui-bg);
+	border: 1px solid var(--ui-border);
+	border-radius: 8px;
+	padding: 6px 8px;
+}
+
 .popup__status {
-	align-self: flex-start;
 	display: flex;
 	align-items: center;
 	gap: 8px;

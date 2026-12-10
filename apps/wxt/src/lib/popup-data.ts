@@ -25,15 +25,25 @@ import { countPlugins } from "./plugins/plugin-counts";
 import { isUserScriptsAvailable } from "./plugins/register";
 import { listStoredPlugins } from "./plugins/store";
 import {
+	loadCompression,
 	loadPluginsEnabled,
 	loadServerUrl,
 	loadShowLogs,
+	saveCompression,
 	savePluginsEnabled,
 	saveServerUrl,
 	saveShowLogs,
 } from "./popup-settings";
 import { normalizeServerUrl } from "./server-address/server-address.utils";
 import { isServerOnline } from "./server-ping";
+import {
+	compressionOption,
+	DEFAULT_COMPRESSION,
+	supportedCompression,
+	toVideoCompression,
+	type VideoCompression,
+} from "./video-encoder/video-compression.model";
+import { findUnsupportedCodecs } from "./video-encoder/video-encoder.service";
 
 /** The camera owner comes from the background, the script counts from the storage. */
 interface PopupState {
@@ -47,6 +57,10 @@ interface PopupState {
 	showLogs: boolean;
 	serverUrl: string;
 	isServerUrlRefused: boolean;
+	isServerUrlSaved: boolean;
+	compression: VideoCompression;
+	unsupportedCodecs: string[];
+	isSettingsOpen: boolean;
 	pluginsEnabled: boolean;
 	cameraPermission: CameraPermission;
 	/** The permission is read after the popup opens; until then the camera block says nothing. */
@@ -64,6 +78,7 @@ interface PopupState {
 }
 
 const IS_FIREFOX = import.meta.env.FIREFOX;
+const SAVED_MS = 2000;
 
 function createInitialState(): PopupState {
 	return {
@@ -76,6 +91,10 @@ function createInitialState(): PopupState {
 		showLogs: false,
 		serverUrl: "",
 		isServerUrlRefused: false,
+		isServerUrlSaved: false,
+		compression: DEFAULT_COMPRESSION,
+		unsupportedCodecs: [],
+		isSettingsOpen: false,
 		pluginsEnabled: true,
 		cameraPermission: "unknown",
 		isPermissionChecked: false,
@@ -118,6 +137,39 @@ function createPopupData() {
 		},
 		get isServerUrlRefused() {
 			return this.state.isServerUrlRefused;
+		},
+		get vp9Label() {
+			return compressionOption("vp9", this.state.unsupportedCodecs).label;
+		},
+		get isVp9Disabled() {
+			return compressionOption("vp9", this.state.unsupportedCodecs).isDisabled;
+		},
+		get h264Label() {
+			return compressionOption("h264", this.state.unsupportedCodecs).label;
+		},
+		get isH264Disabled() {
+			return compressionOption("h264", this.state.unsupportedCodecs).isDisabled;
+		},
+		get av1Label() {
+			return compressionOption("av1", this.state.unsupportedCodecs).label;
+		},
+		get isAv1Disabled() {
+			return compressionOption("av1", this.state.unsupportedCodecs).isDisabled;
+		},
+		get compression() {
+			return this.state.compression;
+		},
+		get isSettingsOpen() {
+			return this.state.isSettingsOpen;
+		},
+		get isMainView() {
+			return !this.state.isSettingsOpen;
+		},
+		get settingsExpanded() {
+			return String(this.state.isSettingsOpen);
+		},
+		get serverSaveText() {
+			return this.state.isServerUrlSaved ? "Saved" : "Save";
 		},
 		get serverTone() {
 			return this.state.serverOnline ? "live" : "off";
@@ -275,6 +327,7 @@ function createPopupData() {
 			this.state.userScriptsAvailable = await isUserScriptsAvailable();
 			this.state.showLogs = await loadShowLogs();
 			this.state.serverUrl = await loadServerUrl();
+			void this.checkCodecs();
 			this.state.pluginsEnabled = await loadPluginsEnabled();
 			this.state.cameraPermission = await queryCameraPermission();
 			this.state.isPermissionChecked = true;
@@ -355,16 +408,41 @@ function createPopupData() {
 			this.state.pluginsEnabled = !this.state.pluginsEnabled;
 			await savePluginsEnabled(this.state.pluginsEnabled);
 		},
+		toggleSettings() {
+			this.state.isSettingsOpen = !this.state.isSettingsOpen;
+		},
 		/** A refused address is not saved: the field keeps it and says why. */
-		async changeServerUrl(event: Event) {
-			const input = event.currentTarget as HTMLInputElement;
+		async submitServerUrl(event: Event) {
+			event.preventDefault();
+			const form = event.currentTarget as HTMLFormElement;
+			const input = form.elements.namedItem("server") as HTMLInputElement;
 			const url = normalizeServerUrl(input.value);
 			this.state.isServerUrlRefused = url === null;
 			if (url === null) return;
 			this.state.serverUrl = url;
 			input.value = url;
 			await saveServerUrl(url);
+			this.state.isServerUrlSaved = true;
+			setTimeout(() => {
+				this.state.isServerUrlSaved = false;
+			}, SAVED_MS);
 			this.state.serverOnline = await isServerOnline();
+		},
+		/** A saved choice this browser cannot encode is replaced, so the camera does not fall back to raw video unseen. */
+		async checkCodecs() {
+			const saved = await loadCompression();
+			this.state.unsupportedCodecs = await findUnsupportedCodecs();
+			this.state.compression = supportedCompression(
+				saved,
+				this.state.unsupportedCodecs,
+			);
+			if (this.state.compression !== saved)
+				await saveCompression(this.state.compression);
+		},
+		async changeCompression(event: Event) {
+			const select = event.currentTarget as HTMLSelectElement;
+			this.state.compression = toVideoCompression(select.value);
+			await saveCompression(this.state.compression);
 		},
 		async toggleLogs() {
 			this.state.showLogs = !this.state.showLogs;

@@ -7,6 +7,7 @@ import {
 	gestures,
 	MIN_FRAME_RATE,
 	signalNames,
+	videoCodecs,
 } from "@repo/protocol";
 
 /** Plain JSON Schema (OpenAPI 3.1): looser than the 3.0 types of the OpenAPI typings. */
@@ -48,6 +49,13 @@ export const startMessageSchema: JsonSchema = {
 			description:
 				"Signals to measure and send as `signal` messages. Without it none are sent (gestures and `expression` messages always are). `pulse` also switches the SDK's cardio metrics on; they are off otherwise. An unknown name makes the whole message malformed.",
 			examples: [["blink", "pose"]],
+		},
+		codec: {
+			type: "string",
+			enum: [...videoCodecs],
+			description:
+				"Compression of the frames: each binary message then carries one encoded chunk after the timestamp, starting with a key frame. Without it the frames are raw RGBA. The server needs ffmpeg for it and answers with an `error` when ffmpeg is missing.",
+			examples: ["vp9"],
 		},
 	},
 };

@@ -1,8 +1,14 @@
-import type { ServerMessage } from "@repo/protocol";
+import type { ServerMessage, VideoCodec } from "@repo/protocol";
 import { browser } from "wxt/browser";
 import { toStreamUrl } from "../server-address/server-address.utils";
 import { encodeFrame } from "../server-link/frame";
-import { openServerLink } from "../server-link/server-link";
+import { openServerLink, type ServerLink } from "../server-link/server-link";
+import {
+	createCompressedSender,
+	createFrameEncoder,
+	createRawSender,
+	type FrameEncoder,
+} from "../video-encoder/video-encoder";
 import { classifyCameraError } from "./camera-error";
 import {
 	type CameraEvent,
@@ -14,7 +20,11 @@ import {
 import { createQualityMonitor } from "./camera-quality";
 import { openCameraStream } from "./camera-stream";
 import { startFrameLoop } from "./frame-loop";
-import { readRequestedSignals, readServerUrl } from "./session-params";
+import {
+	readCompression,
+	readRequestedSignals,
+	readServerUrl,
+} from "./session-params";
 import {
 	createZoomOut,
 	noZoomOut,
@@ -66,6 +76,23 @@ function toWholeFrame(
 	return { ...message, points: restorePoints(message.points, message, scale) };
 }
 
+/** The encoder of the chosen codec, when the browser has one; its chunks go straight to the server. */
+function openEncoder(
+	codec: VideoCodec | undefined,
+	camera: { width: number; height: number },
+	send: (chunk: ArrayBuffer) => void,
+): Promise<FrameEncoder | null> {
+	if (!codec) return Promise.resolve(null);
+	return createFrameEncoder({
+		codec,
+		width: camera.width,
+		height: camera.height,
+		onChunk: (chunk, timestampUs) => send(encodeFrame(timestampUs, chunk)),
+		onFailure: (error) =>
+			report({ kind: "failed", reason: "camera", message: error.message }),
+	});
+}
+
 /** Camera → WebSocket pipeline; frames never leave this page except to the server chosen in the popup. */
 async function startSession(): Promise<CameraSession> {
 	const camera = await openCameraStream().catch((error) => {
@@ -74,7 +101,14 @@ async function startSession(): Promise<CameraSession> {
 	try {
 		const signals = readRequestedSignals(location.search);
 		const zoom = zoomOutFor(signals);
-		const link = await openServerLink({
+		let link: ServerLink | null = null;
+		const compression = readCompression(location.search);
+		const codec = compression === "off" ? undefined : compression;
+		const encoder = await openEncoder(codec, camera, (chunk) =>
+			link?.sendChunk(chunk),
+		);
+		link = await openServerLink({
+			codec: encoder ? codec : undefined,
 			url: toStreamUrl(readServerUrl(location.search)),
 			width: camera.width,
 			height: camera.height,
@@ -91,20 +125,25 @@ async function startSession(): Promise<CameraSession> {
 		const quality = createQualityMonitor((hint) =>
 			report({ kind: "quality", hint }),
 		);
+		const sender = encoder
+			? createCompressedSender(link, encoder)
+			: createRawSender(link);
 		const scale = () => zoom.scaleAt(performance.now());
 		const stopLoop = startFrameLoop(
 			camera,
 			(rgba, timestampUs) => {
-				link.sendFrame(encodeFrame(timestampUs, rgba));
+				sender.send(rgba, timestampUs);
 				quality.push(rgba, timestampUs / 1000, scale());
 			},
 			scale,
 		);
+		const openLink = link;
 		return {
-			setMask: link.setMask,
+			setMask: openLink.setMask,
 			stop() {
 				stopLoop();
-				link.close();
+				encoder?.close();
+				openLink.close();
 				camera.stop();
 			},
 		};

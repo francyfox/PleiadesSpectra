@@ -1,4 +1,4 @@
-import { type ClientMessage, signalNames } from "@repo/protocol";
+import { type ClientMessage, signalNames, videoCodecs } from "@repo/protocol";
 import { z } from "zod";
 
 const MAX_FRAME_SIDE = 1920;
@@ -16,6 +16,7 @@ const clientMessageSchema = z.discriminatedUnion("type", [
 		height: frameSide,
 		debug: z.boolean().optional(),
 		signals: z.array(z.enum(signalNames)).transform(unique).optional(),
+		codec: z.enum(videoCodecs).optional(),
 	}),
 	z.object({ type: z.literal("mask"), enabled: z.boolean() }),
 	z.object({ type: z.literal("stop") }),

@@ -6,14 +6,20 @@ import type { SignalName, SignalSample } from "./signals";
  *
  * Extension → server:
  * - text: `ClientMessage` (JSON);
- * - binary: one video frame = `FRAME_HEADER_BYTES` header + RGBA pixels (`width * height * 4`).
+ * - binary: one video frame = `FRAME_HEADER_BYTES` header + the picture.
  *   Header: u64 little-endian timestamp in microseconds (monotonic, increasing).
+ *   The picture is RGBA pixels (`width * height * 4`), or, when `start` named a `codec`, one encoded chunk of that
+ *   codec (H.264 in the Annex B form). Encoded chunks depend on each other: none may be skipped, and the first one
+ *   is a key frame.
  *
  * Server → extension: text `ServerMessage` (JSON).
  */
 export const SERVER_WS_URL = "ws://localhost:3001/ws";
 export const FRAME_HEADER_BYTES = 8;
 export const MIN_FRAME_RATE = 25;
+export const videoCodecs = ["vp9", "h264", "av1"] as const;
+
+export type VideoCodec = (typeof videoCodecs)[number];
 
 export const expressionNames = [
 	"ANGRY",
@@ -43,6 +49,8 @@ export type ClientMessage =
 			 * adds the SDK's cardio metrics to the session). Gestures and `expression` are always sent.
 			 */
 			signals?: SignalName[];
+			/** How the frames are compressed; left out, they are raw RGBA. The server needs ffmpeg for it. */
+			codec?: VideoCodec;
 	  }
 	/**
 	 * Turns the face mask on or off while a session runs: with it on, the server sends `mask` messages. It is for the

@@ -3,6 +3,11 @@ import {
 	DEFAULT_SERVER_URL,
 	normalizeServerUrl,
 } from "../server-address/server-address.utils";
+import {
+	DEFAULT_COMPRESSION,
+	toVideoCompression,
+	type VideoCompression,
+} from "../video-encoder/video-compression.model";
 
 export interface CameraSessionOptions {
 	isDebug(): boolean;
@@ -12,6 +17,8 @@ export interface CameraSessionOptions {
 	wantsMask(): boolean;
 	/** The server chosen in the popup. */
 	serverUrl(): string;
+	/** How to compress the video, chosen in the popup. */
+	compression(): VideoCompression;
 }
 
 /** The camera page cannot read the extension's storage, so the settings of a session are handed over in the address. */
@@ -26,6 +33,8 @@ export function withSessionParams(
 	if (signals.length > 0) params.set("signals", signals.join(","));
 	if (options.serverUrl() !== DEFAULT_SERVER_URL)
 		params.set("server", options.serverUrl());
+	if (options.compression() !== DEFAULT_COMPRESSION)
+		params.set("compression", options.compression());
 	const query = params.toString();
 	return query ? `${url}?${query}` : url;
 }
@@ -39,4 +48,8 @@ export function readRequestedSignals(search: string): SignalName[] {
 export function readServerUrl(search: string): string {
 	const server = new URLSearchParams(search).get("server") ?? "";
 	return normalizeServerUrl(server) ?? DEFAULT_SERVER_URL;
+}
+
+export function readCompression(search: string): VideoCompression {
+	return toVideoCompression(new URLSearchParams(search).get("compression"));
 }

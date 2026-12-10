@@ -44,6 +44,8 @@ camera → extension → ws://localhost:3001 → server (SmartSpectra SDK) → g
 
 - A SmartSpectra API key from <https://physiology.presagetech.com/auth/register>.
 - Chrome and a camera (the Firefox version does not work yet). Evenly lit face, sitting still: the pulse needs about 12 s of a steady picture. The extension shrinks the picture for the SDK when you sit close to the camera, so you do not have to move away.
+- `ffmpeg` on the machine that runs the server: it decodes the video the extension compresses (VP9). The Docker image
+  has it. Without it, choose “Off” under Video compression in the popup settings (the gear).
 - Put the key in `apps/server/.env.local`:
 
 ```sh
