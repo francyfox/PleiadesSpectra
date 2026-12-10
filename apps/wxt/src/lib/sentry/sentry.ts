@@ -1,4 +1,5 @@
 import { browser } from "wxt/browser";
+import { loadCrashReports } from "../popup-settings";
 import { createErrorReporter, type ErrorReporter } from "./sentry.service";
 import { isOwnStack } from "./sentry.utils";
 import type { StartSpan } from "./startup-spans";
@@ -35,11 +36,12 @@ function ensureReporter(): ErrorReporter | null {
 		release: browser.runtime.getManifest().version,
 		environment: "production",
 		ownOrigin: ownOrigin(),
+		isAllowed: loadCrashReports,
 	});
 	return reporter;
 }
 
-/** The background, popup, options and camera pages: the errors of their own code go to Sentry. */
+/** The background, popup, options and camera pages: the errors of their own code go to Sentry, if the user allows it. */
 export function startErrorReporting(): void {
 	const active = ensureReporter();
 	if (!active) return;
@@ -50,8 +52,9 @@ export function startErrorReporting(): void {
 }
 
 /**
- * The content script lives on any page, so it never talks to Sentry and never takes an error whose stack is not
- * a file of this extension. What passes goes to the background, which reports it.
+ * For the content script, which lives on any page, and the offscreen document, which cannot read the user's switch.
+ * They never talk to Sentry and never take an error whose stack is not a file of this extension. What passes goes
+ * to the background, which reports it.
  */
 export function startErrorForwarding(): void {
 	if (!isReportingEnabled()) return;

@@ -56,3 +56,15 @@ export async function saveCompression(
 ): Promise<void> {
 	await browser.storage.local.set({ [COMPRESSION_KEY]: compression });
 }
+
+const CRASH_REPORTS_KEY = "crashReports";
+
+/** Crash reports and startup timings: sent unless the user switched them off. */
+export async function loadCrashReports(): Promise<boolean> {
+	const stored = await browser.storage.local.get(CRASH_REPORTS_KEY);
+	return stored[CRASH_REPORTS_KEY] !== false;
+}
+
+export async function saveCrashReports(enabled: boolean): Promise<void> {
+	await browser.storage.local.set({ [CRASH_REPORTS_KEY]: enabled });
+}

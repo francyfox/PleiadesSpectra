@@ -68,3 +68,12 @@ export function scrubEvent<T extends ScrubbableEvent>(event: T): T {
 export function isOwnStack(stack: string | undefined, ownOrigin: string) {
 	return stack?.includes(ownOrigin) ?? false;
 }
+
+/** Runs `prepare` only with the user's consent; when the choice cannot be read, nothing is sent. */
+export async function whenAllowed<T>(
+	isAllowed: () => Promise<boolean>,
+	prepare: () => T | null,
+): Promise<T | null> {
+	const allowed = await isAllowed().catch(() => false);
+	return allowed ? prepare() : null;
+}

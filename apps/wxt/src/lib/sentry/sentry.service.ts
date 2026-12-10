@@ -12,6 +12,7 @@ import {
 	MAX_EVENTS_PER_SESSION,
 	scrubEvent,
 	shouldDropEvent,
+	whenAllowed,
 } from "./sentry.utils";
 
 /**
@@ -30,6 +31,8 @@ export interface ErrorReporterOptions {
 	environment: string;
 	/** `chrome-extension://<id>/`: the only place a reported stack may come from. */
 	ownOrigin: string;
+	/** The user's switch, asked before every send, so turning it off works at once. */
+	isAllowed: () => Promise<boolean>;
 }
 
 /**
@@ -47,14 +50,17 @@ export function createErrorReporter(options: ErrorReporterOptions) {
 		integrations: [dedupeIntegration(), linkedErrorsIntegration()],
 		tracesSampleRate: TRACES_SAMPLE_RATE,
 		traceLifecycle: "static",
+		sendClientReports: false,
 		beforeBreadcrumb: () => null,
-		beforeSendTransaction: (event) => scrubEvent(event),
-		beforeSend: (event) => {
-			if (shouldDropEvent(event, options.ownOrigin)) return null;
-			if (sent >= MAX_EVENTS_PER_SESSION) return null;
-			sent += 1;
-			return scrubEvent(event);
-		},
+		beforeSendTransaction: (event) =>
+			whenAllowed(options.isAllowed, () => scrubEvent(event)),
+		beforeSend: (event) =>
+			whenAllowed(options.isAllowed, () => {
+				if (shouldDropEvent(event, options.ownOrigin)) return null;
+				if (sent >= MAX_EVENTS_PER_SESSION) return null;
+				sent += 1;
+				return scrubEvent(event);
+			}),
 	});
 	const scope = new Scope();
 	scope.setClient(client);

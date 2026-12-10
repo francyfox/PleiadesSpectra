@@ -307,7 +307,7 @@ export const privacySections: PrivacySection[] = [
 	{
 		title: "Your video",
 		points: [
-			"The picture goes only to the Spectra server: by default the program on your own computer (localhost). If you enter another server address in the popup, the picture is sent there, so use only a server you trust. Our server processes it in memory and never saves it.",
+			"The picture goes only to the Spectra server whose address is shown in the popup settings. Usually that is the program on your own computer (localhost), but a build can come with a remote address, and you can enter another one, so use only a server you trust. The Spectra server of this project processes the picture in memory and never saves it.",
 			"Scripts never get the picture or the face points. They get gestures such as “smile” or “nod” and, only if they asked for them when you installed them, measurements: blinks, head position, expression, pulse.",
 		],
 	},
@@ -315,7 +315,7 @@ export const privacySections: PrivacySection[] = [
 		title: "What leaves your computer",
 		points: [
 			"The SmartSpectra SDK contacts Presage only to check the API key. Its telemetry is off unless you turn it on.",
-			"If the extension itself breaks, it sends a crash report to Sentry: the error text and the place in the extension's own code, the extension version, and how many seconds the camera and the first pulse took to start. Never the camera picture, the page address, what you read, or errors of websites and other extensions.",
+			"If the extension itself breaks, it sends a crash report to Sentry: the error text and the place in the extension's own code, the extension version, and how many seconds the camera and the first pulse took to start. Never the camera picture, the page address, what you read, or errors of websites and other extensions. Like any server, Sentry sees your IP address when it receives a report. You can turn this off with “Send crash reports” in the popup settings.",
 			"A script runs inside the websites listed in the install window and can pass what it receives on, like any script on a page. Install only scripts you trust.",
 		],
 	},

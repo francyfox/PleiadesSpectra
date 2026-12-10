@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { ErrorEvent } from "@sentry/browser";
-import { isOwnStack, scrubEvent, shouldDropEvent } from "./sentry.utils";
+import {
+	isOwnStack,
+	scrubEvent,
+	shouldDropEvent,
+	whenAllowed,
+} from "./sentry.utils";
 
 const ORIGIN = "chrome-extension://abc/";
 
@@ -70,5 +75,27 @@ describe("isOwnStack", () => {
 			false,
 		);
 		expect(isOwnStack(undefined, ORIGIN)).toBe(false);
+	});
+});
+
+describe("whenAllowed", () => {
+	test("sends only while the user allows it", async () => {
+		expect(
+			await whenAllowed(
+				async () => true,
+				() => "event",
+			),
+		).toBe("event");
+		expect(
+			await whenAllowed(
+				async () => false,
+				() => "event",
+			),
+		).toBeNull();
+	});
+
+	test("sends nothing when the choice cannot be read", async () => {
+		const unreadable = () => Promise.reject(new Error("no storage"));
+		expect(await whenAllowed(unreadable, () => "event")).toBeNull();
 	});
 });

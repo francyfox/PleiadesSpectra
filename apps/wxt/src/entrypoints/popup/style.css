@@ -28,7 +28,7 @@ body {
 	gap: 4px;
 }
 
-.popup__field input:invalid {
+.popup__field input:user-invalid {
 	outline: 2px solid var(--ui-danger);
 }
 
@@ -124,7 +124,7 @@ body {
 	z-index: 1;
 	font-variant-numeric: tabular-nums;
 	background: var(--ui-border);
-	color: var(--ui-font);
+	color: var(--ui-fg);
 	font-size: 14px;
 }
 

@@ -26,10 +26,12 @@ import { isUserScriptsAvailable } from "./plugins/register";
 import { listStoredPlugins } from "./plugins/store";
 import {
 	loadCompression,
+	loadCrashReports,
 	loadPluginsEnabled,
 	loadServerUrl,
 	loadShowLogs,
 	saveCompression,
+	saveCrashReports,
 	savePluginsEnabled,
 	saveServerUrl,
 	saveShowLogs,
@@ -55,6 +57,7 @@ interface PopupState {
 	disabledPlugins: number;
 	check: CheckView;
 	showLogs: boolean;
+	sendCrashReports: boolean;
 	serverUrl: string;
 	isServerUrlRefused: boolean;
 	isServerUrlSaved: boolean;
@@ -89,6 +92,7 @@ function createInitialState(): PopupState {
 		disabledPlugins: 0,
 		check: toCheckView(createIdleCheckState()),
 		showLogs: false,
+		sendCrashReports: true,
 		serverUrl: "",
 		isServerUrlRefused: false,
 		isServerUrlSaved: false,
@@ -137,6 +141,12 @@ function createPopupData() {
 		},
 		get isServerUrlRefused() {
 			return this.state.isServerUrlRefused;
+		},
+		/** A hidden element still describes what points at it, so the error is listed only while it is shown. */
+		get serverUrlDescribedBy() {
+			return this.state.isServerUrlRefused
+				? "server-url-hint server-url-error"
+				: "server-url-hint";
 		},
 		get vp9Label() {
 			return compressionOption("vp9", this.state.unsupportedCodecs).label;
@@ -309,6 +319,9 @@ function createPopupData() {
 		get pluginsOff() {
 			return !this.state.pluginsEnabled;
 		},
+		get crashReportsChecked() {
+			return String(this.state.sendCrashReports);
+		},
 		get showLogsChecked() {
 			return String(this.state.showLogs);
 		},
@@ -326,6 +339,7 @@ function createPopupData() {
 			if (status) this.state.check = status.check;
 			this.state.userScriptsAvailable = await isUserScriptsAvailable();
 			this.state.showLogs = await loadShowLogs();
+			this.state.sendCrashReports = await loadCrashReports();
 			this.state.serverUrl = await loadServerUrl();
 			void this.checkCodecs();
 			this.state.pluginsEnabled = await loadPluginsEnabled();
@@ -443,6 +457,10 @@ function createPopupData() {
 			const select = event.currentTarget as HTMLSelectElement;
 			this.state.compression = toVideoCompression(select.value);
 			await saveCompression(this.state.compression);
+		},
+		async toggleCrashReports() {
+			this.state.sendCrashReports = !this.state.sendCrashReports;
+			await saveCrashReports(this.state.sendCrashReports);
 		},
 		async toggleLogs() {
 			this.state.showLogs = !this.state.showLogs;

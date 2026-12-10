@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build:extension": "cd ../../packages/reactions && bun run build && cd ../../apps/wxt && bun run build",
+		"build:extension": "cd ../../packages/reactions && bun run build && cd ../../apps/wxt && WXT_TEST_BENCH=1 bun run build",
 		"test": "bun run build:extension && playwright test",
 		"check-types": "bun check"
 	},

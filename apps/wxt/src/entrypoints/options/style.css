@@ -248,6 +248,12 @@ body {
 	align-self: flex-start;
 }
 
+.agent__panel {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
 .agent__status {
 	display: flex;
 	align-items: center;
@@ -293,7 +299,7 @@ body {
 }
 
 .help {
-	width: min(720px, 100%);
+	width: min(720px, 100% - 32px);
 }
 
 .help__panel {
@@ -367,7 +373,7 @@ body {
 }
 
 .code-dialog {
-	width: min(760px, 100%);
+	width: min(760px, 100% - 32px);
 }
 
 .code-dialog__body {

@@ -67,6 +67,8 @@ import {
 } from "../signals/signals.service";
 import { DEFAULT_COMPRESSION } from "../video-encoder/video-compression.model";
 import { resolvePluginDisplayName } from "./display-name";
+import { createLatestRead } from "./latest-read";
+import { createSettingsGate } from "./settings-gate";
 import {
 	createVitalShowService,
 	isHideVitalMessage,
@@ -136,34 +138,37 @@ export function startBackground(): void {
 	let showLogs = false;
 	let serverUrl = DEFAULT_SERVER_URL;
 	let compression = DEFAULT_COMPRESSION;
-	const refreshServerUrl = () =>
-		void loadServerUrl().then((url) => {
-			serverUrl = url;
-		});
-	refreshServerUrl();
-	browser.storage.onChanged.addListener(refreshServerUrl);
-	const refreshCompression = () =>
-		void loadCompression().then((chosen) => {
-			compression = chosen;
-		});
-	refreshCompression();
-	browser.storage.onChanged.addListener(refreshCompression);
-	const refreshShowLogs = () =>
-		void loadShowLogs().then((enabled) => {
-			showLogs = enabled;
-		});
-	refreshShowLogs();
-	browser.storage.onChanged.addListener(refreshShowLogs);
-
 	/** The main switch of the popup. While it is off no script runs, asks, shows Beta or holds the camera. */
 	let pluginsOn = true;
-	void loadPluginsEnabled().then((enabled) => {
+	const refreshServerUrl = createLatestRead(loadServerUrl, (url) => {
+		serverUrl = url;
+	});
+	const refreshCompression = createLatestRead(loadCompression, (chosen) => {
+		compression = chosen;
+	});
+	const refreshShowLogs = createLatestRead(loadShowLogs, (enabled) => {
+		showLogs = enabled;
+	});
+	const refreshPluginsOn = createLatestRead(loadPluginsEnabled, (enabled) => {
 		pluginsOn = enabled;
 	});
+	/** The camera and the scripts wait for the saved settings, so they never act on the defaults above. */
+	const settingsGate = createSettingsGate(
+		Promise.allSettled([
+			refreshServerUrl(),
+			refreshCompression(),
+			refreshShowLogs(),
+			refreshPluginsOn(),
+		]),
+	);
+	browser.storage.onChanged.addListener(refreshServerUrl);
+	browser.storage.onChanged.addListener(refreshCompression);
+	browser.storage.onChanged.addListener(refreshShowLogs);
 	browser.storage.onChanged.addListener((changes) => {
 		const change = changes[PLUGINS_ENABLED_KEY];
 		if (!change) return;
 		pluginsOn = change.newValue !== false;
+		void refreshPluginsOn();
 		registerInstalledPlugins().catch((error) =>
 			console.error("[Pleiades Spectra] scripts were not registered", error),
 		);
@@ -180,10 +185,11 @@ export function startBackground(): void {
 		compression: () => compression,
 	});
 	const camera = createCameraController({
-		open: () => {
-			startupSpans.cameraOpening();
-			return cameraHost.open();
-		},
+		open: () =>
+			settingsGate.afterReady(() => {
+				startupSpans.cameraOpening();
+				return cameraHost.open();
+			}),
 		close: () => {
 			startupSpans.cameraClosed();
 			return cameraHost.close();
@@ -225,6 +231,7 @@ export function startBackground(): void {
 
 	/** The always scripts that want the camera for the tab in front now. */
 	const pluginsHoldingActiveTab = async () => {
+		await settingsGate.ready;
 		if (!pluginsOn) return { activeTab: undefined, names: [] };
 		const [plugins, activeTab, pausedTabIds] = await Promise.all([
 			listInstalledPlugins(),
@@ -365,18 +372,18 @@ export function startBackground(): void {
 		await syncCameraAndSignals();
 	};
 
-	const handlePluginMessage = (
+	const routePluginMessage = (
 		message: unknown,
 		sender: Sender,
 		sendResponse: SendResponse,
-	): boolean => {
+	): void => {
 		if (!pluginsOn) {
 			if (isAskMessage(message)) sendResponse("timeout");
-			return false;
+			return;
 		}
 		if (isAskMessage(message)) {
 			startAsk(message, sender, sendResponse);
-			return true;
+			return;
 		}
 		if (isCancelAskMessage(message) && sender.tab?.id !== undefined)
 			asks.pageGone(sender.tab.id);
@@ -391,7 +398,18 @@ export function startBackground(): void {
 					text: message.text,
 				})
 				.catch(() => {});
-		return false;
+	};
+
+	/** Asks keep the channel open because they answer later, once the settings are read. */
+	const handlePluginMessage = (
+		message: unknown,
+		sender: Sender,
+		sendResponse: SendResponse,
+	): boolean => {
+		void settingsGate.afterReady(() =>
+			routePluginMessage(message, sender, sendResponse),
+		);
+		return isAskMessage(message);
 	};
 
 	/** The signals of a session depend on whether the camera is held for always scripts, so they are looked at after it. */
