@@ -1,4 +1,5 @@
 import { startBackground } from "@/lib/background/background-app";
+import { startErrorReporting } from "@/lib/sentry/sentry";
 
 const BLANK_TAB_URL = "about:blank";
 
@@ -35,6 +36,7 @@ function keepTestPageOpen(): void {
 }
 
 export default defineBackground(() => {
+	startErrorReporting();
 	startBackground();
 	if (import.meta.env.DEV) keepTestPageOpen();
 });

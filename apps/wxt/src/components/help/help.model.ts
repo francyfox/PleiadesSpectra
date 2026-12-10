@@ -1,10 +1,16 @@
-export type HelpTab = "simple" | "camera" | "reactions" | "developer";
+export type HelpTab =
+	| "simple"
+	| "camera"
+	| "reactions"
+	| "privacy"
+	| "developer";
 
 export function isHelpTab(value: unknown): value is HelpTab {
 	return (
 		value === "simple" ||
 		value === "camera" ||
 		value === "reactions" ||
+		value === "privacy" ||
 		value === "developer"
 	);
 }
@@ -280,5 +286,49 @@ export const promptExamples: PromptExample[] = [
 		title: "Your own idea",
 		prompt:
 			"Write a Pleiades Spectra script for <website>. When <something happens on the page>, <what should happen>. Use <a gesture or a measurement: nod, shake, tilt, smile, blinks, head position>. Read the guide with get_script_guide first, check the file with validate_script, then send it with propose_script. I will press Install.",
+	},
+];
+
+export interface PrivacySection {
+	title: string;
+	points: string[];
+}
+
+/** The privacy policy the user reads in the widget; the same facts as “Consent and data handling” in the README. */
+export const privacySections: PrivacySection[] = [
+	{
+		title: "Camera and consent",
+		points: [
+			"The camera is off until a script you installed needs it. It turns on while a script asks you a question, or, for a script with a constant camera, while a page that script works on is open and in front.",
+			"Installing a script with a constant camera is your consent. The install window says so and lists the sites, the gestures and the measurements the script uses.",
+			"While the camera works, Beta stands on the page with a red dot and the name of the script. One click on the dot, or the button in the popup, pauses it. You can always answer with the mouse instead.",
+		],
+	},
+	{
+		title: "Your video",
+		points: [
+			"The picture goes only to the Spectra server: by default the program on your own computer (localhost). If you enter another server address in the popup, the picture is sent there, so use only a server you trust. Our server processes it in memory and never saves it.",
+			"Scripts never get the picture or the face points. They get gestures such as “smile” or “nod” and, only if they asked for them when you installed them, measurements: blinks, head position, expression, pulse.",
+		],
+	},
+	{
+		title: "What leaves your computer",
+		points: [
+			"The SmartSpectra SDK contacts Presage only to check the API key. Its telemetry is off unless you turn it on.",
+			"If the extension itself breaks, it sends a crash report to Sentry: the error text and the place in the extension's own code, the extension version, and how many seconds the camera and the first pulse took to start. Never the camera picture, the page address, what you read, or errors of websites and other extensions.",
+			"A script runs inside the websites listed in the install window and can pass what it receives on, like any script on a page. Install only scripts you trust.",
+		],
+	},
+	{
+		title: "Deleting",
+		points: [
+			"There is no video or account to delete. Turn a script off or remove it in one click on the Scripts page. Removing the extension removes its settings.",
+		],
+	},
+	{
+		title: "Not a medical tool",
+		points: [
+			"The pulse is a rough estimate from video. It does not diagnose, treat or judge your health, and scripts must not do that either. Blink detection is experimental.",
+		],
 	},
 ];

@@ -26,10 +26,13 @@ import { isUserScriptsAvailable } from "./plugins/register";
 import { listStoredPlugins } from "./plugins/store";
 import {
 	loadPluginsEnabled,
+	loadServerUrl,
 	loadShowLogs,
 	savePluginsEnabled,
+	saveServerUrl,
 	saveShowLogs,
 } from "./popup-settings";
+import { normalizeServerUrl } from "./server-address/server-address.utils";
 import { isServerOnline } from "./server-ping";
 
 /** The camera owner comes from the background, the script counts from the storage. */
@@ -42,6 +45,8 @@ interface PopupState {
 	disabledPlugins: number;
 	check: CheckView;
 	showLogs: boolean;
+	serverUrl: string;
+	isServerUrlRefused: boolean;
 	pluginsEnabled: boolean;
 	cameraPermission: CameraPermission;
 	/** The permission is read after the popup opens; until then the camera block says nothing. */
@@ -69,6 +74,8 @@ function createInitialState(): PopupState {
 		disabledPlugins: 0,
 		check: toCheckView(createIdleCheckState()),
 		showLogs: false,
+		serverUrl: "",
+		isServerUrlRefused: false,
 		pluginsEnabled: true,
 		cameraPermission: "unknown",
 		isPermissionChecked: false,
@@ -106,6 +113,12 @@ function createPopupData() {
 	return {
 		state: createInitialState(),
 
+		get serverUrl() {
+			return this.state.serverUrl;
+		},
+		get isServerUrlRefused() {
+			return this.state.isServerUrlRefused;
+		},
 		get serverTone() {
 			return this.state.serverOnline ? "live" : "off";
 		},
@@ -261,6 +274,7 @@ function createPopupData() {
 			if (status) this.state.check = status.check;
 			this.state.userScriptsAvailable = await isUserScriptsAvailable();
 			this.state.showLogs = await loadShowLogs();
+			this.state.serverUrl = await loadServerUrl();
 			this.state.pluginsEnabled = await loadPluginsEnabled();
 			this.state.cameraPermission = await queryCameraPermission();
 			this.state.isPermissionChecked = true;
@@ -340,6 +354,17 @@ function createPopupData() {
 		async togglePlugins() {
 			this.state.pluginsEnabled = !this.state.pluginsEnabled;
 			await savePluginsEnabled(this.state.pluginsEnabled);
+		},
+		/** A refused address is not saved: the field keeps it and says why. */
+		async changeServerUrl(event: Event) {
+			const input = event.currentTarget as HTMLInputElement;
+			const url = normalizeServerUrl(input.value);
+			this.state.isServerUrlRefused = url === null;
+			if (url === null) return;
+			this.state.serverUrl = url;
+			input.value = url;
+			await saveServerUrl(url);
+			this.state.serverOnline = await isServerOnline();
 		},
 		async toggleLogs() {
 			this.state.showLogs = !this.state.showLogs;

@@ -47,9 +47,17 @@ import {
 } from "../plugins/register";
 import {
 	loadPluginsEnabled,
+	loadServerUrl,
 	loadShowLogs,
 	PLUGINS_ENABLED_KEY,
 } from "../popup-settings";
+import {
+	isReportErrorMessage,
+	reportForwardedError,
+	startMeasuredSpan,
+} from "../sentry/sentry";
+import { createStartupSpans } from "../sentry/startup-spans";
+import { DEFAULT_SERVER_URL } from "../server-address/server-address.utils";
 import { isServerOnline } from "../server-ping";
 import { listTabAddresses, sendSignalToTab } from "../signals/signal-forward";
 import {
@@ -124,6 +132,13 @@ async function printInActiveTab(message: PageConsoleMessage): Promise<void> {
 /** Wires camera, `ask` runner, the camera of always scripts and all message routes of the background. */
 export function startBackground(): void {
 	let showLogs = false;
+	let serverUrl = DEFAULT_SERVER_URL;
+	const refreshServerUrl = () =>
+		void loadServerUrl().then((url) => {
+			serverUrl = url;
+		});
+	refreshServerUrl();
+	browser.storage.onChanged.addListener(refreshServerUrl);
 	const refreshShowLogs = () =>
 		void loadShowLogs().then((enabled) => {
 			showLogs = enabled;
@@ -147,13 +162,23 @@ export function startBackground(): void {
 	let signals: SignalService | null = null;
 	/** The popup shows the face mask over its preview, so the camera page asks the server for it. */
 	let maskWanted = false;
-	const camera = createCameraController(
-		createBrowserCameraHost({
-			isDebug: () => showLogs,
-			signals: () => signals?.signalsForNewSession() ?? [],
-			wantsMask: () => maskWanted,
-		}),
-	);
+	const startupSpans = createStartupSpans(startMeasuredSpan);
+	const cameraHost = createBrowserCameraHost({
+		isDebug: () => showLogs,
+		signals: () => signals?.signalsForNewSession() ?? [],
+		wantsMask: () => maskWanted,
+		serverUrl: () => serverUrl,
+	});
+	const camera = createCameraController({
+		open: () => {
+			startupSpans.cameraOpening();
+			return cameraHost.open();
+		},
+		close: () => {
+			startupSpans.cameraClosed();
+			return cameraHost.close();
+		},
+	});
 	signals = createSignalService({
 		listPlugins: listInstalledPlugins,
 		listTabs: listTabAddresses,
@@ -269,6 +294,7 @@ export function startBackground(): void {
 	};
 
 	const handleCameraEvent = (event: CameraEvent) => {
+		startupSpans.handleCameraEvent(event);
 		check.handleCameraEvent(event);
 		asks.handleCameraEvent(event);
 		always.handleCameraEvent(event);
@@ -370,6 +396,10 @@ export function startBackground(): void {
 		sender: Sender,
 		sendResponse: SendResponse,
 	): boolean => {
+		if (isReportErrorMessage(message)) {
+			if (sender.id === browser.runtime.id) reportForwardedError(message);
+			return false;
+		}
 		if (isMaskCommand(message)) {
 			maskWanted = message.enabled;
 			const command: CameraMaskCommand = {

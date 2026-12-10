@@ -1,5 +1,6 @@
 import type { ServerMessage } from "@repo/protocol";
 import { browser } from "wxt/browser";
+import { toStreamUrl } from "../server-address/server-address.utils";
 import { encodeFrame } from "../server-link/frame";
 import { openServerLink } from "../server-link/server-link";
 import { classifyCameraError } from "./camera-error";
@@ -13,7 +14,7 @@ import {
 import { createQualityMonitor } from "./camera-quality";
 import { openCameraStream } from "./camera-stream";
 import { startFrameLoop } from "./frame-loop";
-import { readRequestedSignals } from "./session-params";
+import { readRequestedSignals, readServerUrl } from "./session-params";
 import {
 	createZoomOut,
 	noZoomOut,
@@ -65,7 +66,7 @@ function toWholeFrame(
 	return { ...message, points: restorePoints(message.points, message, scale) };
 }
 
-/** Camera → WebSocket pipeline; frames never leave this page except to the local server. */
+/** Camera → WebSocket pipeline; frames never leave this page except to the server chosen in the popup. */
 async function startSession(): Promise<CameraSession> {
 	const camera = await openCameraStream().catch((error) => {
 		throw describeCameraError(error);
@@ -74,6 +75,7 @@ async function startSession(): Promise<CameraSession> {
 		const signals = readRequestedSignals(location.search);
 		const zoom = zoomOutFor(signals);
 		const link = await openServerLink({
+			url: toStreamUrl(readServerUrl(location.search)),
 			width: camera.width,
 			height: camera.height,
 			debug: new URLSearchParams(location.search).get("debug") === "1",

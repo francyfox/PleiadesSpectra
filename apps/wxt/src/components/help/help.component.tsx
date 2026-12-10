@@ -12,6 +12,7 @@ import {
 	gestureRows,
 	type HelpRow,
 	headerFields,
+	privacySections,
 	promptExamples,
 	reactionActions,
 	reactionTriggers,
@@ -226,6 +227,27 @@ function ReactionsPanel() {
 	);
 }
 
+function PrivacyPanel() {
+	return (
+		<div class="help__panel" x-show="isPrivacyTab" x-cloak="">
+			<p>
+				What the camera sees, where it goes and what you control. Short and
+				complete.
+			</p>
+			{privacySections.map((section) => (
+				<>
+					<h3 safe>{section.title}</h3>
+					<ul>
+						{section.points.map((point) => (
+							<li safe>{point}</li>
+						))}
+					</ul>
+				</>
+			))}
+		</div>
+	);
+}
+
 function DeveloperPanel() {
 	return (
 		<div class="help__panel" x-show="isDeveloperTab" x-cloak="">
@@ -340,6 +362,13 @@ export function HelpDialog() {
 					What it can do
 				</Tab>
 				<Tab
+					data-tab="privacy"
+					x-on:click="selectHelpTab"
+					x-bind:aria-selected="privacyTabSelected"
+				>
+					Privacy
+				</Tab>
+				<Tab
 					data-tab="developer"
 					x-on:click="selectHelpTab"
 					x-bind:aria-selected="developerTabSelected"
@@ -352,6 +381,7 @@ export function HelpDialog() {
 				<SimplePanel />
 				<CameraPanel />
 				<ReactionsPanel />
+				<PrivacyPanel />
 				<DeveloperPanel />
 			</div>
 		</Dialog>

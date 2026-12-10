@@ -2,11 +2,13 @@ import { BanIcon } from "@repo/ui/ban-icon";
 import { Button } from "@repo/ui/button";
 import { Chip } from "@repo/ui/chip";
 import { CircleCheckIcon } from "@repo/ui/circle-check-icon";
+import { Input } from "@repo/ui/input";
 import { StatusDot } from "@repo/ui/status-dot";
 import { Switch } from "@repo/ui/switch";
 import { AiLogos } from "@/components/AiLogos";
 import { BetaFace } from "@/components/BetaFace";
 import { BetaLabel } from "@/components/BetaLabel";
+import { SERVER_URL_PATTERN } from "@/lib/server-address/server-address.utils";
 
 /** Quick controls: server status, camera, link to the scripts page with the counts of its scripts. */
 export function App() {
@@ -171,6 +173,28 @@ export function App() {
 				>
 					Show logs
 				</Switch>
+				<label class="popup__field" for="server-url">
+					<span class="popup__note">
+						Server: your camera picture is sent to this address
+					</span>
+					<Input
+						id="server-url"
+						pattern={SERVER_URL_PATTERN}
+						title="https://, or http:// only for localhost"
+						placeholder="http://localhost:3001"
+						spellcheck="false"
+						x-bind:value="serverUrl"
+						x-on:change="changeServerUrl"
+					/>
+				</label>
+				<p
+					class="popup__note"
+					role="alert"
+					x-show="isServerUrlRefused"
+					x-cloak=""
+				>
+					Not saved: use https://, or http:// only for localhost
+				</p>
 			</section>
 		</main>
 	);

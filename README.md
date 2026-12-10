@@ -127,7 +127,12 @@ reaction("scroll")
 
 - The camera is off until a script you installed needs it; a red dot and Beta, the mascot, show whenever it runs, and
   one click pauses it.
-- Video goes only to the server on your own machine, is processed in memory and never saved.
+- Video goes only to the Spectra server, by default the one on your own machine; it is processed in memory and never
+  saved. The popup can point the extension at another server (`https` only), and then the video is sent there. A build
+  takes its default address from `WXT_SERVER_URL`.
+- If the extension itself crashes, the published build sends the error text and its stack in the extension's own
+  code to Sentry, with the time the camera and the first pulse took to start (no page address, no video, no breadcrumbs; website and other extensions' errors are dropped). A build
+  without `WXT_SENTRY_DSN`, like a local one, sends nothing.
 - SDK telemetry is off by default (`SMARTSPECTRA_TELEMETRY`); the SDK still contacts Presage to check the API key.
 - Scripts get only the gestures and signals they declare. Scripts are page code: install only ones you trust.
 - Not a medical tool. The pulse is a rough estimate from video.

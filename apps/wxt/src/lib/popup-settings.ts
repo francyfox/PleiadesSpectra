@@ -1,4 +1,8 @@
 import { browser } from "wxt/browser";
+import {
+	DEFAULT_SERVER_URL,
+	normalizeServerUrl,
+} from "./server-address/server-address.utils";
 
 const SHOW_LOGS_KEY = "showLogs";
 export const PLUGINS_ENABLED_KEY = "pluginsEnabled";
@@ -20,4 +24,18 @@ export async function loadPluginsEnabled(): Promise<boolean> {
 
 export async function savePluginsEnabled(enabled: boolean): Promise<void> {
 	await browser.storage.local.set({ [PLUGINS_ENABLED_KEY]: enabled });
+}
+
+const SERVER_URL_KEY = "serverUrl";
+
+export async function loadServerUrl(): Promise<string> {
+	const stored = await browser.storage.local.get(SERVER_URL_KEY);
+	const value = stored[SERVER_URL_KEY];
+	return typeof value === "string"
+		? (normalizeServerUrl(value) ?? DEFAULT_SERVER_URL)
+		: DEFAULT_SERVER_URL;
+}
+
+export async function saveServerUrl(url: string): Promise<void> {
+	await browser.storage.local.set({ [SERVER_URL_KEY]: url });
 }

@@ -22,6 +22,16 @@ body {
 	gap: 10px;
 }
 
+.popup__field {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.popup__field input:invalid {
+	outline: 2px solid var(--ui-danger);
+}
+
 .popup__title {
 	font-size: 18px;
 	font-weight: 700;

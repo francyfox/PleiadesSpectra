@@ -61,9 +61,19 @@ jobs:
       - name: Build reactions (runtime.js, reactions.d.ts)
         run: bun run --cwd packages/reactions build
 
+      # The DSN turns crash reports on; the token uploads source maps (the plugin then deletes them from the package).
+      # Without either, the build still works and reports nothing / uploads nothing.
       - name: Zip for Chrome
+        env:
+          WXT_SENTRY_DSN: ${{ secrets.WXT_SENTRY_DSN }}
+          WXT_SERVER_URL: ${{ vars.WXT_SERVER_URL }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: bun run --cwd apps/wxt zip
       - name: Zip for Firefox
+        env:
+          WXT_SENTRY_DSN: ${{ secrets.WXT_SENTRY_DSN }}
+          WXT_SERVER_URL: ${{ vars.WXT_SERVER_URL }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: bun run --cwd apps/wxt zip:firefox
 
       - name: Collect files
