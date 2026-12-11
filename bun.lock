@@ -53,7 +53,7 @@
     },
     "apps/wxt": {
       "name": "@repo/wxt",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "dependencies": {
         "@alpinejs/csp": "^3.17.5",
         "@alpinejs/resize": "^3.17.5",
