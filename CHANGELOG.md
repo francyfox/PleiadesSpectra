@@ -2,7 +2,14 @@
 
 One version covers the extension and the server: take both from the same release.
 
-## 0.1.6 (not released yet)
+## 0.1.7 (2026-12-11)
+
+### Added
+
+- A ready server image, `ghcr.io/francyfox/pleiadesspectra-server` (x86-64): one `docker run` command with your API
+  key starts the server, without cloning the repository.
+
+## 0.1.6 (2026-12-11)
 
 Update the extension and the server together.
 

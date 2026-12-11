@@ -11,6 +11,8 @@ RUN bun run --cwd apps/server build
 FROM oven/bun:1.4.3
 WORKDIR /app
 COPY --from=build /repo/apps/server/dist ./
+# The image is published, so the terms travel with it: Presage requires them from whoever distributes its SDK.
+COPY --from=build /repo/LICENSE /repo/TERMS.md /repo/PRIVACY.md ./
 
 # The SmartSpectra SDK is installed here and not bundled: it loads a native library. It lists the libraries of every
 # platform as dependencies, so the ones for other systems are deleted again in the same layer.

@@ -12,7 +12,9 @@
      (`spectra-<version>-server.zip`, the contents of `apps/server/dist`), a source archive, the artifacts
      `release-files`.
   2. `github-release` — for a tag only: a GitHub Release with the zips, the sources and `reactions.d.ts`.
-  3. `publish` — `wxt submit` to the CWS and AMO, `environment: production`. For a tag it always runs; from a manual
+  3. `docker` — builds `apps/server/Dockerfile`; for a tag pushes it to `ghcr.io/francyfox/pleiadesspectra-server`
+     with the version and `latest`. A new GHCR package is private until its visibility is changed by hand.
+  4. `publish` — `wxt submit` to the CWS and AMO, `environment: production`. For a tag it always runs; from a manual
      run only when `dry-run = false`.
 - A manual run with dry-run only builds and puts the files into artifacts: no Release, no publishing. `wxt submit
   --dry-run` itself (a check of the secrets) is not moved into the workflow; it is run locally with `.env.submit`.

@@ -58,8 +58,8 @@ The published build also sends crash reports to Sentry; the **Send crash reports
 - A SmartSpectra API key from <https://physiology.presagetech.com/auth/register>.
 - Chrome and a camera (the Firefox version does not work yet). Evenly lit face, sitting still: the pulse needs about 12 s of a steady picture. The extension shrinks the picture for the SDK when you sit close to the camera, so you do not have to move away.
 - `ffmpeg` on the machine that runs the server: it decodes the video the extension compresses (VP9 by default, also AV1
-  and H.264). The Docker image has it; to install it yourself see [Option B](#option-b-bun).
-- Put the key in `apps/server/.env.local`:
+  and H.264). The Docker image has it; to install it yourself see [Option C](#option-c-bun).
+- For options B and C below, put the key in `apps/server/.env.local`:
 
 ```sh
 SMARTSPECTRA_API_KEY=your-key
@@ -67,7 +67,20 @@ SMARTSPECTRA_API_KEY=your-key
 
 ## 1. Run the server and the demo
 
-### Option A: Docker Compose
+### Option A: one Docker command (the easiest)
+
+First get your API key in the [Presage developer portal](https://physiology.presagetech.com/auth/register). Then run
+the server, with your key in place of `your-key`:
+
+```sh
+docker run --rm -p 127.0.0.1:3001:3001 -e SMARTSPECTRA_API_KEY=your-key \
+  ghcr.io/francyfox/pleiadesspectra-server
+```
+
+You need only Docker, nothing to clone or install. The image is published with each release, for x86-64. By running it
+you accept the [terms of use](TERMS.md).
+
+### Option B: Docker Compose
 
 ```sh
 docker compose up --build
@@ -79,7 +92,7 @@ and is never copied into an image. The image needs glibc (the SDK's native libra
 `oven/bun` and installs `mesa-vulkan-drivers`, a software Vulkan that the expression model needs when there is no GPU.
 Tested on Linux x64 only (the SDK also ships a Linux arm64 build, not tried).
 
-### Option B: Bun
+### Option C: Bun
 
 Install `ffmpeg` first:
 
@@ -103,7 +116,7 @@ bun run dev          # server (3001), demo (4010) and the extension in a dev bro
 Without Docker in production mode: `bun run build`, then `cd apps/server/dist && bun install --production && bun index.js`
 (the SDK is not in the bundle, it loads a native library).
 
-### Option C: the built server from a release
+### Option D: the built server from a release
 
 No need to clone the repository: take `spectra-<version>-server.zip` from the
 [latest release](https://github.com/francyfox/PleiadesSpectra/releases/latest) and unpack it. You need
