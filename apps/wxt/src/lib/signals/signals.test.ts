@@ -113,6 +113,8 @@ describe("camera page address", () => {
 			isDebug: () => false,
 			signals: () => [],
 			wantsMask: () => false,
+			serverUrl: () => "http://localhost:3001",
+			compression: () => "vp9" as const,
 		};
 		expect(withSessionParams("x.html", off)).toBe("x.html");
 		expect(
@@ -120,6 +122,8 @@ describe("camera page address", () => {
 				isDebug: () => true,
 				signals: () => ["pose", "pulse"],
 				wantsMask: () => false,
+				serverUrl: () => "http://localhost:3001",
+				compression: () => "vp9" as const,
 			}),
 		).toBe("x.html?debug=1&signals=pose%2Cpulse");
 	});

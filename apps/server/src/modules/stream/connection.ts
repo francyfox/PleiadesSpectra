@@ -1,7 +1,12 @@
-import type { ClientMessage, ServerMessage } from "@repo/protocol";
+import type { ClientMessage, ServerMessage, VideoCodec } from "@repo/protocol";
 import { config } from "#modules/config/config";
+import {
+	checkFfmpeg,
+	createVideoDecoder,
+	type VideoDecoder,
+} from "#modules/video-decoder/video-decoder";
 import { parseClientMessage } from "./client-message";
-import { parseFrame } from "./frame";
+import { parseEncodedFrame, parseFrame } from "./frame";
 import {
 	createSdkWorker,
 	openStreamSession,
@@ -19,6 +24,8 @@ export interface Connection {
 	isMaskWanted: boolean;
 	width: number;
 	height: number;
+	/** Set while the client sends compressed frames. */
+	decoder: VideoDecoder | null;
 }
 
 export function createConnection(): Connection {
@@ -29,19 +36,46 @@ export function createConnection(): Connection {
 		isMaskWanted: false,
 		width: 0,
 		height: 0,
+		decoder: null,
 	};
 }
 
 type Send = (message: ServerMessage) => void;
 
-/** What a connection needs from outside; the default is the real SDK worker. */
+/** What a connection needs from outside; the default is the real SDK worker and the system's ffmpeg. */
 export interface ConnectionDeps {
 	createWorker: WorkerFactory;
+	checkDecoder?: typeof checkFfmpeg;
+	createDecoder?: typeof createVideoDecoder;
 }
 
 export const defaultConnectionDeps: ConnectionDeps = {
 	createWorker: createSdkWorker,
 };
+
+function closeDecoder(connection: Connection): void {
+	connection.decoder?.close();
+	connection.decoder = null;
+}
+
+/**
+ * The decoder starts before the session: the first chunk is the key frame all the others build on, so it must be
+ * decoded even while the SDK is still starting. Frames decoded that early are dropped.
+ */
+function openDecoder(
+	connection: Connection,
+	codec: VideoCodec,
+	send: Send,
+	deps: ConnectionDeps,
+): void {
+	connection.decoder = (deps.createDecoder ?? createVideoDecoder)({
+		codec,
+		width: connection.width,
+		height: connection.height,
+		onFrame: (frame) => connection.session?.sendFrame(frame),
+		onFailure: (message) => send({ type: "error", message, retryable: true }),
+	});
+}
 
 function isBinary(raw: unknown): raw is Uint8Array {
 	return raw instanceof Uint8Array;
@@ -63,10 +97,19 @@ async function handleStart(
 		return;
 	}
 
+	const decoderProblem = message.codec
+		? (deps.checkDecoder ?? checkFfmpeg)()
+		: null;
+	if (decoderProblem) {
+		send({ type: "error", message: decoderProblem, retryable: false });
+		return;
+	}
+
 	connection.isStarting = true;
 	connection.isStopRequested = false;
 	connection.width = message.width;
 	connection.height = message.height;
+	if (message.codec) openDecoder(connection, message.codec, send, deps);
 	const result = await openStreamSession(
 		{
 			width: message.width,
@@ -80,6 +123,7 @@ async function handleStart(
 	connection.isStarting = false;
 
 	if (!result.ok) {
+		closeDecoder(connection);
 		send({
 			type: "error",
 			message: result.message,
@@ -100,10 +144,16 @@ export async function stopConnection(connection: Connection): Promise<void> {
 	connection.isStopRequested = true;
 	connection.isMaskWanted = false;
 	connection.session = null;
+	closeDecoder(connection);
 	await session?.stop();
 }
 
 function handleFrame(connection: Connection, bytes: Uint8Array): void {
+	if (connection.decoder) {
+		const chunk = parseEncodedFrame(bytes);
+		if (chunk) connection.decoder.decode(chunk);
+		return;
+	}
 	if (!connection.session) return;
 	const frame = parseFrame(bytes, connection.width, connection.height);
 	if (frame) connection.session.sendFrame(frame);

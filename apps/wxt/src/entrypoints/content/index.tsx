@@ -5,6 +5,7 @@ import { Widget } from "@/components/Widget";
 import { mountIsolated } from "@/lib/alpine";
 import { listenForForwardedGestures } from "@/lib/always/gesture-dispatch";
 import { listenForPageConsole } from "@/lib/check/check.page-console";
+import { startErrorForwarding } from "@/lib/sentry/sentry";
 import { listenForForwardedSignals } from "@/lib/signals/signal-dispatch";
 import { registerWidgetData } from "@/lib/widget-data";
 
@@ -12,6 +13,7 @@ export default defineContentScript({
 	matches: ["*://*/*"],
 	cssInjectionMode: "ui",
 	async main(context) {
+		startErrorForwarding();
 		registerWidgetData();
 		listenForForwardedGestures();
 		listenForForwardedSignals();

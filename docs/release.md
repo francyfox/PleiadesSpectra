@@ -8,7 +8,8 @@
   `git diff --exit-code packages/reactions/reactions.d.ts` after the build). E2E tests are not part of CI: run `bun run e2e` locally.
 - `.github/workflows/release.yml` runs on a `v*` tag and by hand; it does not call CI: before tagging, make sure the
   last commit of `main` is green (`workflow_dispatch`, input `dry-run`, true by default). Jobs:
-  1. `build` — a version check, `wxt zip` (Chrome), `wxt zip -b firefox`, a source archive, the artifacts
+  1. `build` — a version check, `wxt zip` (Chrome), `wxt zip -b firefox`, the built server
+     (`spectra-<version>-server.zip`, the contents of `apps/server/dist`), a source archive, the artifacts
      `release-files`.
   2. `github-release` — for a tag only: a GitHub Release with the zips, the sources and `reactions.d.ts`.
   3. `publish` — `wxt submit` to the CWS and AMO, `environment: production`. For a tag it always runs; from a manual

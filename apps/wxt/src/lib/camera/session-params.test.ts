@@ -5,6 +5,8 @@ const options = (wantsMask: boolean) => ({
 	isDebug: () => false,
 	signals: () => [],
 	wantsMask: () => wantsMask,
+	serverUrl: () => "http://localhost:3001",
+	compression: () => "vp9" as const,
 });
 
 test("the mask is asked for in the address only while the popup shows it", () => {

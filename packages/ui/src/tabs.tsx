@@ -7,12 +7,16 @@ export type TabProps = PropsWithChildren<
 	JSX.HtmlButtonTag & { selected?: boolean }
 >;
 
-/** The row of tabs. Which one is selected and what each one shows is the caller's job. */
+/**
+ * The row of tabs. Which one is selected and what each one shows is the caller's job; give each tab an `id` and
+ * `aria-controls` naming its `TabPanel`. The page has to register the `x-tabs` Alpine directive for the keyboard.
+ */
 export function Tabs({ class: className, children, ...attributes }: TabsProps) {
 	return (
 		<div
 			class={classNames("ui-tabs", className as string)}
 			role="tablist"
+			x-tabs=""
 			{...attributes}
 		>
 			{children}
@@ -37,5 +41,22 @@ export function Tab({
 		>
 			{children}
 		</button>
+	);
+}
+
+export type TabPanelProps = PropsWithChildren<
+	JSX.HtmlTag & {
+		id: string;
+		/** Id of the tab that shows this panel. */
+		"aria-labelledby"?: string;
+	}
+>;
+
+/** What a tab shows. It can be focused, so the keyboard reaches a panel that has only text. */
+export function TabPanel({ children, ...attributes }: TabPanelProps) {
+	return (
+		<div role="tabpanel" tabindex="0" {...attributes}>
+			{children}
+		</div>
 	);
 }

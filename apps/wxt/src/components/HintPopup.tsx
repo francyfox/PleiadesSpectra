@@ -8,12 +8,13 @@ export function HintPopup() {
 		<Card
 			class="hint"
 			role="dialog"
+			aria-labelledby="hint-question"
 			aria-live="polite"
 			x-show="isQuestionVisible"
 			x-cloak=""
 		>
 			<div class="hint__plugin" x-text="pluginName" />
-			<p class="hint__question" x-text="question" />
+			<p id="hint-question" class="hint__question" x-text="question" />
 
 			<div class="hint__row" x-show="isListening">
 				<template x-for="option in options" x-bind:key="option.value">

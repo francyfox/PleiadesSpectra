@@ -61,10 +61,23 @@ jobs:
       - name: Build reactions (runtime.js, reactions.d.ts)
         run: bun run --cwd packages/reactions build
 
+      # The DSN turns crash reports on; the token uploads source maps (the plugin then deletes them from the package).
+      # Without either, the build still works and reports nothing / uploads nothing.
       - name: Zip for Chrome
+        env:
+          WXT_SENTRY_DSN: ${{ secrets.WXT_SENTRY_DSN }}
+          WXT_SERVER_URL: ${{ vars.WXT_SERVER_URL }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: bun run --cwd apps/wxt zip
       - name: Zip for Firefox
+        env:
+          WXT_SENTRY_DSN: ${{ secrets.WXT_SENTRY_DSN }}
+          WXT_SERVER_URL: ${{ vars.WXT_SERVER_URL }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: bun run --cwd apps/wxt zip:firefox
+
+      - name: Build the server
+        run: bun run --cwd apps/server build
 
       - name: Collect files
         env:
@@ -77,6 +90,8 @@ jobs:
           cp "$CHROME_ZIP" "release/spectra-$VERSION-chrome.zip"
           cp "$FIREFOX_ZIP" "release/spectra-$VERSION-firefox.zip"
           cp packages/reactions/reactions.d.ts release/reactions.d.ts
+          cp -r apps/server/dist "spectra-server-$VERSION"
+          zip -qr "release/spectra-$VERSION-server.zip" "spectra-server-$VERSION"
           # Firefox review needs the whole monorepo: the extension imports workspace packages from packages/*,
           # and the sources zip that `wxt zip -b firefox` makes contains only apps/wxt.
           git archive --format=zip --prefix="spectra-$VERSION-sources/" \
@@ -109,7 +124,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
         run: |
-          files="release/*-chrome.zip release/*-firefox.zip release/*-sources.zip release/reactions.d.ts"
+          files="release/*-chrome.zip release/*-firefox.zip release/*-server.zip release/*-sources.zip release/reactions.d.ts"
           if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
             # A tag that was moved and built again: replace the files of its release instead of failing.
             gh release upload "$TAG" --repo "$REPO" --clobber $files

@@ -17,7 +17,7 @@ env:
 
 jobs:
   # Lint checks only the changed files (against the PR base or the previous push): the whole repo still has old biome findings
-  # (apps/server/src/index.ts, `!important` in CSS, apps/wxt/public/wxt.svg) and unformatted markdown.
+  # (apps/server/src/index.ts, `!important` in CSS) and unformatted markdown.
   # Once they are fixed, replace the step with `bunx biome check .`.
   lint:
     name: Lint (biome, changed files)

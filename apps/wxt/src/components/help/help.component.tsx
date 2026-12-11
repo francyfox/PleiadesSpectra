@@ -1,6 +1,7 @@
+import type { PropsWithChildren } from "@kitajs/html";
 import { Button } from "@repo/ui/button";
 import { Dialog } from "@repo/ui/dialog";
-import { Tab, Tabs } from "@repo/ui/tabs";
+import { Tab, TabPanel, Tabs } from "@repo/ui/tabs";
 import framingImage from "@/assets/camera/framing-good-vs-bad.svg";
 import setupImage from "@/assets/camera/hero-good-setup.svg";
 import lightingImage from "@/assets/camera/lighting-good-vs-bad.svg";
@@ -11,11 +12,40 @@ import {
 	chainMembers,
 	gestureRows,
 	type HelpRow,
+	type HelpTab,
 	headerFields,
+	type PrivacySection,
+	privacySections,
 	promptExamples,
 	reactionActions,
 	reactionTriggers,
+	termsSections,
 } from "./help.model";
+
+const tabId = (tab: HelpTab) => `help-tab-${tab}`;
+const panelId = (tab: HelpTab) => `help-panel-${tab}`;
+
+/** What ties a tab to its panel; `data-tab` tells the click handler which one it is. */
+function tabAttributes(tab: HelpTab) {
+	return { id: tabId(tab), "aria-controls": panelId(tab), "data-tab": tab };
+}
+
+function HelpPanel({
+	tab,
+	children,
+	...attributes
+}: PropsWithChildren<Omit<JSX.HtmlTag, "id"> & { tab: HelpTab }>) {
+	return (
+		<TabPanel
+			id={panelId(tab)}
+			aria-labelledby={tabId(tab)}
+			class="help__panel"
+			{...attributes}
+		>
+			{children}
+		</TabPanel>
+	);
+}
 
 /** `plain` sets the names in the normal font, for rows that are words and not code. */
 function RowTable(props: { rows: HelpRow[]; plain?: boolean }) {
@@ -37,7 +67,7 @@ function RowTable(props: { rows: HelpRow[]; plain?: boolean }) {
 
 function SimplePanel() {
 	return (
-		<div class="help__panel" x-show="isSimpleTab">
+		<HelpPanel tab="simple" x-show="isSimpleTab">
 			<p>
 				A script is a small text file. It tells the extension: “when this
 				happens on this website, ask the user and do something”. You do not need
@@ -94,15 +124,15 @@ function SimplePanel() {
 
 			<aside class="help__note">
 				<strong>About your data.</strong> The camera picture goes only to the
-				program on this computer and is never saved. Scripts get gestures and,
-				if they ask for them, measurements such as blinks, head position and
-				pulse, never the picture. A script runs on the websites listed in the
-				install window and can pass what it receives on, like any script on a
-				page, so install only scripts you trust. This is not a medical tool: the
-				pulse is a rough estimate from video and does not diagnose or judge your
-				health.
+				Spectra server set in the extension's settings (usually the program on
+				this computer) and is not saved. Scripts get gestures and, if they ask
+				for them, measurements such as blinks, head position and pulse, never
+				the picture. A script runs on the websites listed in the install window
+				and can pass what it receives on, like any script on a page, so install
+				only scripts you trust. This is not a medical tool: the pulse is a rough
+				estimate from video and does not diagnose or judge your health.
 			</aside>
-		</div>
+		</HelpPanel>
 	);
 }
 
@@ -116,7 +146,7 @@ function Figure(props: { src: string; alt: string }) {
 
 function CameraPanel() {
 	return (
-		<div class="help__panel" x-show="isCameraTab" x-cloak="">
+		<HelpPanel tab="camera" x-show="isCameraTab" x-cloak="">
 			<p>
 				Scripts read your facial expression and head movement from the camera. A
 				good picture makes them faster and more reliable. The camera is on only
@@ -149,8 +179,8 @@ function CameraPanel() {
 			<h3>Your privacy</h3>
 			<ul>
 				<li>
-					The video goes only to the program on this computer and is never saved
-					to disk.
+					The video goes only to the Spectra server set in the extension's
+					settings (usually the program on this computer) and is not saved.
 				</li>
 				<li>
 					Scripts get gestures such as “smile” or “nod” and, if you installed
@@ -172,13 +202,13 @@ function CameraPanel() {
 				</a>
 				.
 			</p>
-		</div>
+		</HelpPanel>
 	);
 }
 
 function ReactionsPanel() {
 	return (
-		<div class="help__panel" x-show="isReactionsTab" x-cloak="">
+		<HelpPanel tab="reactions" x-show="isReactionsTab" x-cloak="">
 			<p>
 				A script is a rule: “when this happens, do that”. Here is what you can
 				combine. Your AI assistant knows all of it, so describe the idea in
@@ -222,13 +252,73 @@ function ReactionsPanel() {
 					<p safe>{example.prompt}</p>
 				</div>
 			))}
-		</div>
+		</HelpPanel>
+	);
+}
+
+function Sections(props: { sections: PrivacySection[] }) {
+	return (
+		<>
+			{props.sections.map((section) => (
+				<>
+					<h3 safe>{section.title}</h3>
+					<ul>
+						{section.points.map((point) => (
+							<li safe>{point}</li>
+						))}
+					</ul>
+				</>
+			))}
+		</>
+	);
+}
+
+function PrivacyPanel() {
+	return (
+		<HelpPanel tab="privacy" x-show="isPrivacyTab" x-cloak="">
+			<p>
+				What the camera sees, where it goes and what you control. Short and
+				complete.
+			</p>
+			<Sections sections={privacySections} />
+		</HelpPanel>
+	);
+}
+
+function TermsPanel() {
+	return (
+		<HelpPanel tab="terms" x-show="isTermsTab" x-cloak="">
+			<p>
+				By using the extension you accept these terms. They are the terms of
+				this project, not of Presage Technologies.
+			</p>
+			<Sections sections={termsSections} />
+			<p>
+				Full text:{" "}
+				<a
+					href="https://github.com/francyfox/PleiadesSpectra/blob/main/TERMS.md"
+					target="_blank"
+					rel="noreferrer"
+				>
+					TERMS.md
+				</a>
+				. Questions go to the{" "}
+				<a
+					href="https://github.com/francyfox/PleiadesSpectra/issues"
+					target="_blank"
+					rel="noreferrer"
+				>
+					project's issues page
+				</a>
+				.
+			</p>
+		</HelpPanel>
 	);
 }
 
 function DeveloperPanel() {
 	return (
-		<div class="help__panel" x-show="isDeveloperTab" x-cloak="">
+		<HelpPanel tab="developer" x-show="isDeveloperTab" x-cloak="">
 			<p>
 				A script is one plain JavaScript file with no imports and no build step.
 				It runs on the sites you list and gets the global{" "}
@@ -302,7 +392,7 @@ function DeveloperPanel() {
 				file with <code>validate_script</code> and send it here with{" "}
 				<code>propose_script</code>; you still press Install.
 			</p>
-		</div>
+		</HelpPanel>
 	);
 }
 
@@ -312,35 +402,49 @@ export function HelpDialog() {
 		<Dialog
 			class="help"
 			x-data="help"
-			x-show="isHelpOpen"
-			x-cloak=""
+			open="isHelpOpen"
+			aria-labelledby="help-dialog-title"
 			onClose="closeHelp"
-			header={<h2>How to use</h2>}
+			header={<h2 id="help-dialog-title">How to use</h2>}
 		>
 			<Tabs aria-label="Audience">
 				<Tab
-					data-tab="simple"
+					{...tabAttributes("simple")}
 					x-on:click="selectHelpTab"
 					x-bind:aria-selected="simpleTabSelected"
 				>
 					For everyone
 				</Tab>
 				<Tab
-					data-tab="camera"
+					{...tabAttributes("camera")}
 					x-on:click="selectHelpTab"
 					x-bind:aria-selected="cameraTabSelected"
 				>
 					Use your camera
 				</Tab>
 				<Tab
-					data-tab="reactions"
+					{...tabAttributes("reactions")}
 					x-on:click="selectHelpTab"
 					x-bind:aria-selected="reactionsTabSelected"
 				>
 					What it can do
 				</Tab>
 				<Tab
-					data-tab="developer"
+					{...tabAttributes("privacy")}
+					x-on:click="selectHelpTab"
+					x-bind:aria-selected="privacyTabSelected"
+				>
+					Privacy
+				</Tab>
+				<Tab
+					{...tabAttributes("terms")}
+					x-on:click="selectHelpTab"
+					x-bind:aria-selected="termsTabSelected"
+				>
+					Terms
+				</Tab>
+				<Tab
+					{...tabAttributes("developer")}
 					x-on:click="selectHelpTab"
 					x-bind:aria-selected="developerTabSelected"
 				>
@@ -352,6 +456,8 @@ export function HelpDialog() {
 				<SimplePanel />
 				<CameraPanel />
 				<ReactionsPanel />
+				<PrivacyPanel />
+				<TermsPanel />
 				<DeveloperPanel />
 			</div>
 		</Dialog>

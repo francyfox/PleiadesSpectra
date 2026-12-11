@@ -3,7 +3,10 @@ import "./style.css";
 
 import { mount } from "@/lib/alpine";
 import { requestCameraPermission } from "@/lib/camera/camera-permission";
+import { startErrorReporting } from "@/lib/sentry/sentry";
 import { App } from "./App";
+
+startErrorReporting();
 
 function requireElement(selector: string): HTMLElement {
 	const element = document.querySelector<HTMLElement>(selector);

@@ -331,6 +331,9 @@ function createPluginsPageData() {
 		get agentSnippetHint() {
 			return snippetFor(this.agentTab, this.agentState.mcpUrl ?? "").hint;
 		},
+		get agentTabId() {
+			return `agent-tab-${this.agentTab}`;
+		},
 		get claudeTabSelected() {
 			return String(this.agentTab === "claude");
 		},

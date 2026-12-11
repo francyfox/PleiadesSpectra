@@ -23,8 +23,9 @@ RUN BUN_INSTALL_CACHE_DIR=/tmp/bun-cache bun install --production \
 # The expression model of the SDK runs on Vulkan, and a container has no graphics driver: without one the session fails
 # with "Vulkan is not available". `mesa-vulkan-drivers` brings lavapipe, a Vulkan that runs on the processor. To use
 # the graphics card of the machine instead, pass `/dev/dri` to the container (`devices:` in compose.yml).
+# `ffmpeg` decodes the compressed video the extension sends.
 RUN apt-get update \
-	&& apt-get install -y --no-install-recommends mesa-vulkan-drivers \
+	&& apt-get install -y --no-install-recommends mesa-vulkan-drivers ffmpeg \
 	&& rm -rf /var/lib/apt/lists/*
 
 # Inside the container the server listens on every address, or the published port could not reach it. The port is

@@ -5,6 +5,7 @@ describe("help tabs", () => {
 	test("the reactions tab is known, an unknown one is not", () => {
 		expect(isHelpTab("reactions")).toBe(true);
 		expect(isHelpTab("developer")).toBe(true);
+		expect(isHelpTab("terms")).toBe(true);
 		expect(isHelpTab("nothing")).toBe(false);
 	});
 });

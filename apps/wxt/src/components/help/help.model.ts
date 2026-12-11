@@ -1,10 +1,18 @@
-export type HelpTab = "simple" | "camera" | "reactions" | "developer";
+export type HelpTab =
+	| "simple"
+	| "camera"
+	| "reactions"
+	| "privacy"
+	| "terms"
+	| "developer";
 
 export function isHelpTab(value: unknown): value is HelpTab {
 	return (
 		value === "simple" ||
 		value === "camera" ||
 		value === "reactions" ||
+		value === "privacy" ||
+		value === "terms" ||
 		value === "developer"
 	);
 }
@@ -280,5 +288,90 @@ export const promptExamples: PromptExample[] = [
 		title: "Your own idea",
 		prompt:
 			"Write a Pleiades Spectra script for <website>. When <something happens on the page>, <what should happen>. Use <a gesture or a measurement: nod, shake, tilt, smile, blinks, head position>. Read the guide with get_script_guide first, check the file with validate_script, then send it with propose_script. I will press Install.",
+	},
+];
+
+export interface PrivacySection {
+	title: string;
+	points: string[];
+}
+
+/** The privacy policy the user reads in the widget; the same facts as “Consent and data handling” in the README. */
+export const privacySections: PrivacySection[] = [
+	{
+		title: "Camera and consent",
+		points: [
+			"The camera is off until a script you installed needs it. It turns on while a script asks you a question, or, for a script with a constant camera, while a page that script works on is open and in front.",
+			"Installing a script with a constant camera is your consent. The install window says so and lists the sites, the gestures and the measurements the script uses.",
+			"While the camera works, Beta stands on the page with a red dot and the name of the script. One click on the dot, or the button in the popup, pauses it. You can always answer with the mouse instead.",
+		],
+	},
+	{
+		title: "Your video",
+		points: [
+			"The picture goes only to the Spectra server whose address is shown in the popup settings. Usually that is the program on your own computer (localhost), but a build can come with a remote address, and you can enter another one, so use only a server you trust. The Spectra server of this project processes the picture in memory and never saves it.",
+			"Scripts never get the picture or the face points. They get gestures such as “smile” or “nod” and, only if they asked for them when you installed them, measurements: blinks, head position, expression, pulse.",
+		],
+	},
+	{
+		title: "What leaves your computer",
+		points: [
+			"The SmartSpectra SDK contacts Presage only to check the API key. Its telemetry is off unless you turn it on.",
+			"If the extension itself breaks, it sends a crash report to Sentry: the error text and the place in the extension's own code, the extension version, and how many seconds the camera and the first pulse took to start. Never the camera picture, the page address, what you read, or errors of websites and other extensions. Like any server, Sentry sees your IP address when it receives a report. You can turn this off with “Send crash reports” in the popup settings.",
+			"A script runs inside the websites listed in the install window and can pass what it receives on, like any script on a page. Install only scripts you trust.",
+		],
+	},
+	{
+		title: "Deleting",
+		points: [
+			"There is no video or account to delete. Turn a script off or remove it in one click on the Scripts page. Removing the extension removes its settings.",
+		],
+	},
+	{
+		title: "Not a medical tool",
+		points: [
+			"The pulse is a rough estimate from video. It does not diagnose, treat or judge your health, and scripts must not do that either. Blink detection is experimental.",
+		],
+	},
+];
+
+/** The same rules as TERMS.md in the repository, shortened for the extension: change both together. */
+export const termsSections: PrivacySection[] = [
+	{
+		title: "Who may use it",
+		points: [
+			"You must be at least 18 years old.",
+			"Point the camera only at yourself, or at an adult who knows about it and has agreed.",
+		],
+	},
+	{
+		title: "What you must not do",
+		points: [
+			"Use it to diagnose or treat a disease or condition, or to make any medical decision.",
+			"Use it to infer the emotions of people at work or in education.",
+			"Use it or its results to make or support decisions about a person’s employment, insurance, credit, housing, education, eligibility for benefits, truthfulness or credibility, or in law enforcement, immigration or border control.",
+			"Watch or measure anyone secretly or without the consent the law requires.",
+			"Reverse engineer, decompile or try to extract the source code, models or algorithms of the SmartSpectra SDK or other Presage technology, except where the law expressly permits it.",
+		],
+	},
+	{
+		title: "Not a medical tool",
+		points: [
+			"The pulse, gestures and expressions are estimates from video and may be wrong. They are not medical advice. In an emergency call your local emergency number.",
+		],
+	},
+	{
+		title: "Scripts",
+		points: [
+			"A script runs on the websites it names and can act on them. You choose which scripts to install and you are responsible for what they do.",
+		],
+	},
+	{
+		title: "No warranty and no liability",
+		points: [
+			"To the extent the law permits, Pleiades Spectra, including the Presage technology in it, is provided “as is”, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, accuracy and non-infringement.",
+			"To the extent the law permits, neither the author of Pleiades Spectra nor Presage Technologies is liable for any damages or losses that arise from using it or from not being able to use it.",
+			"Nothing here limits rights that the law of your country gives you and does not allow to be waived.",
+		],
 	},
 ];

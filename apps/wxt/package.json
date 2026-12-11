@@ -1,6 +1,6 @@
 {
 	"name": "@repo/wxt",
-	"version": "0.1.5",
+	"version": "0.1.6",
 	"private": true,
 	"description": "Pleiades Spectra",
 	"type": "module",
@@ -18,6 +18,7 @@
 	"devDependencies": {
 		"@kitajs/ts-html-plugin": "^4.1.4",
 		"@repo/typescript-config": "workspace:*",
+		"@sentry/vite-plugin": "^11.24.0",
 		"@types/alpinejs": "^3.17.0",
 		"typescript": "catalog:",
 		"vite": "^8.1.5",
@@ -31,6 +32,7 @@
 		"@repo/protocol": "workspace:*",
 		"@repo/reactions": "workspace:*",
 		"@repo/ui": "workspace:*",
+		"@sentry/browser": "^11.24.0",
 		"@shikijs/langs": "^4.6.0",
 		"@shikijs/themes": "^4.6.0",
 		"shiki": "^4.6.0",

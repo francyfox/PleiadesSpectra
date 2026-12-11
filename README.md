@@ -40,10 +40,25 @@ camera → extension → ws://localhost:3001 → server (SmartSpectra SDK) → g
 - `apps/demo`: demo pages to try the example scripts on (a blog, a black sleep screen).
 - `packages/reactions`: the script API. `example/scripts`: ready scripts.
 
+## What the extension asks for
+
+| Permission | Why |
+| --- | --- |
+| Access to all websites (`*://*/*`) | A script names the sites it runs on, and they are not known when the extension is installed. The widget that asks you a question is shown on the page. |
+| `userScripts` | Runs the scripts you installed. You also have to turn on **Allow User Scripts** yourself. |
+| `storage` | Keeps your scripts and settings in this browser. |
+| `offscreen` | Reads the camera in a hidden extension page while a script or the camera check needs it. |
+| Camera | The browser asks you separately. The picture goes to the Spectra server set in the popup settings. |
+
+The published build also sends crash reports to Sentry; the **Send crash reports** switch turns this off. Details:
+[PRIVACY.md](PRIVACY.md).
+
 ## You need
 
 - A SmartSpectra API key from <https://physiology.presagetech.com/auth/register>.
 - Chrome and a camera (the Firefox version does not work yet). Evenly lit face, sitting still: the pulse needs about 12 s of a steady picture. The extension shrinks the picture for the SDK when you sit close to the camera, so you do not have to move away.
+- `ffmpeg` on the machine that runs the server: it decodes the video the extension compresses (VP9 by default, also AV1
+  and H.264). The Docker image has it; to install it yourself see [Option B](#option-b-bun).
 - Put the key in `apps/server/.env.local`:
 
 ```sh
@@ -66,6 +81,20 @@ Tested on Linux x64 only (the SDK also ships a Linux arm64 build, not tried).
 
 ### Option B: Bun
 
+Install `ffmpeg` first:
+
+```sh
+sudo apt install ffmpeg         # Debian, Ubuntu
+sudo pacman -S ffmpeg           # Arch, Manjaro
+sudo dnf install ffmpeg         # Fedora
+brew install ffmpeg             # macOS
+winget install ffmpeg           # Windows
+```
+
+Without it, choose **Off** under Video compression in the popup settings (the gear). This sends raw video, which only
+works well with a server on the same computer. VP9 and AV1 read the pulse like raw video does; H.264 was about 20% off
+in our test.
+
 ```sh
 bun install
 bun run dev          # server (3001), demo (4010) and the extension in a dev browser
@@ -73,6 +102,17 @@ bun run dev          # server (3001), demo (4010) and the extension in a dev bro
 
 Without Docker in production mode: `bun run build`, then `cd apps/server/dist && bun install --production && bun index.js`
 (the SDK is not in the bundle, it loads a native library).
+
+### Option C: the built server from a release
+
+No need to clone the repository: take `spectra-<version>-server.zip` from the
+[latest release](https://github.com/francyfox/PleiadesSpectra/releases/latest) and unpack it. You need
+[Bun](https://bun.sh) and `ffmpeg`. In the unpacked folder put your key into `.env`, then:
+
+```sh
+bun install --production
+bun index.js
+```
 
 ## 2. Load the extension
 
@@ -125,9 +165,16 @@ reaction("scroll")
 
 ## Consent and data handling
 
+Full privacy policy: [PRIVACY.md](PRIVACY.md). Terms of use: [TERMS.md](TERMS.md). For adults (18+) only.
+
 - The camera is off until a script you installed needs it; a red dot and Beta, the mascot, show whenever it runs, and
   one click pauses it.
-- Video goes only to the server on your own machine, is processed in memory and never saved.
+- Video goes only to the Spectra server, by default the one on your own machine; it is processed in memory and never
+  saved. The popup can point the extension at another server (`https`, or `http` for this computer), and then the video is sent there. A build
+  takes its default address from `WXT_SERVER_URL`.
+- If the extension itself crashes, the published build sends the error text and its stack in the extension's own
+  code to Sentry, with the time the camera and the first pulse took to start (no page address, no video, no breadcrumbs; website and other extensions' errors are dropped). A build
+  without `WXT_SENTRY_DSN`, like a local one, sends nothing. The “Send crash reports” switch in the popup settings turns it off.
 - SDK telemetry is off by default (`SMARTSPECTRA_TELEMETRY`); the SDK still contacts Presage to check the API key.
 - Scripts get only the gestures and signals they declare. Scripts are page code: install only ones you trust.
 - Not a medical tool. The pulse is a rough estimate from video.
@@ -143,3 +190,7 @@ bun run e2e           # Playwright in a real Chrome (google-chrome-stable, or se
 
 Aliases: in `apps/wxt` `@/…` is `apps/wxt/src`; in `apps/server` `#lib/…` and `#modules/…` are under `src/`.
 Workspace packages are imported by name (`@repo/…`).
+
+## License
+
+[Unlicense](LICENSE): public domain. This covers the code of this project; the SmartSpectra SDK has its own terms.

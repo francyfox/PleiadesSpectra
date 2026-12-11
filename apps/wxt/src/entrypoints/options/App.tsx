@@ -10,7 +10,7 @@ import { Dialog } from "@repo/ui/dialog";
 import { IconButton } from "@repo/ui/icon-button";
 import { StatusDot } from "@repo/ui/status-dot";
 import { Switch } from "@repo/ui/switch";
-import { Tab, Tabs } from "@repo/ui/tabs";
+import { Tab, TabPanel, Tabs } from "@repo/ui/tabs";
 import { TrashIcon } from "@repo/ui/trash-icon";
 import { AiLogos } from "@/components/AiLogos";
 import { CopyField } from "@/components/CopyField";
@@ -135,10 +135,14 @@ function CodeDialog() {
 	return (
 		<Dialog
 			class="code-dialog"
-			x-show="hasCodeView"
-			x-cloak=""
+			open="hasCodeView"
+			aria-labelledby="code-dialog-title"
 			onClose="closeCode"
-			header={<h2 x-text="codeViewTitle">Script code</h2>}
+			header={
+				<h2 id="code-dialog-title" x-text="codeViewTitle">
+					Script code
+				</h2>
+			}
 		>
 			<div class="code-dialog__body" x-ref="codeBody" />
 		</Dialog>
@@ -168,10 +172,14 @@ function PluginList() {
 function InstallDialog() {
 	return (
 		<Dialog
-			x-show="hasPreview"
-			x-cloak=""
+			open="hasPreview"
+			aria-labelledby="install-dialog-title"
 			onClose="dismissPreview"
-			header={<h2 x-text="previewTitle">Install script</h2>}
+			header={
+				<h2 id="install-dialog-title" x-text="previewTitle">
+					Install script
+				</h2>
+			}
 		>
 			<Chip class="plugins__proposal" x-show="previewIsProposal" x-cloak="">
 				Proposed by an AI agent
@@ -250,11 +258,11 @@ function AgentDialog() {
 	return (
 		<Dialog
 			class="agent"
-			x-show="isAgentOpen"
-			x-cloak=""
+			open="isAgentOpen"
+			aria-labelledby="agent-dialog-title"
 			onClose="closeAgent"
 			header={
-				<h2 class="agent__title">
+				<h2 id="agent-dialog-title" class="agent__title">
 					Connect to AI
 					<AiLogos />
 				</h2>
@@ -300,6 +308,8 @@ function AgentDialog() {
 					<h3>Add it to your agent</h3>
 					<Tabs aria-label="Agent">
 						<Tab
+							id="agent-tab-claude"
+							aria-controls="agent-panel"
 							data-tab="claude"
 							x-on:click="selectAgentTab"
 							x-bind:aria-selected="claudeTabSelected"
@@ -308,6 +318,8 @@ function AgentDialog() {
 							Claude Code
 						</Tab>
 						<Tab
+							id="agent-tab-codex"
+							aria-controls="agent-panel"
 							data-tab="codex"
 							x-on:click="selectAgentTab"
 							x-bind:aria-selected="codexTabSelected"
@@ -316,6 +328,8 @@ function AgentDialog() {
 							Codex
 						</Tab>
 						<Tab
+							id="agent-tab-custom"
+							aria-controls="agent-panel"
 							data-tab="custom"
 							x-on:click="selectAgentTab"
 							x-bind:aria-selected="customTabSelected"
@@ -323,33 +337,39 @@ function AgentDialog() {
 							Custom
 						</Tab>
 					</Tabs>
-					<p class="plugins__muted" x-text="agentSnippetHint" />
-					<CopyField
-						value="agentSnippetCode"
-						copy="copyAgentCommand"
-						isCopied="snippetCopied"
-						isNotCopied="snippetNotCopied"
-						label="Copy command"
-						show="isSingleLineSnippet"
-					/>
-					<div
-						class="copy-field copy-field--top"
-						x-show="isMultilineSnippet"
-						x-cloak=""
+					<TabPanel
+						id="agent-panel"
+						class="agent__panel"
+						x-bind:aria-labelledby="agentTabId"
 					>
-						<pre class="help__command">
-							<code x-text="agentSnippetCode" />
-						</pre>
-						<IconButton
-							label="Copy JSON"
-							x-show="canCopy"
+						<p class="plugins__muted" x-text="agentSnippetHint" />
+						<CopyField
+							value="agentSnippetCode"
+							copy="copyAgentCommand"
+							isCopied="snippetCopied"
+							isNotCopied="snippetNotCopied"
+							label="Copy command"
+							show="isSingleLineSnippet"
+						/>
+						<div
+							class="copy-field copy-field--top"
+							x-show="isMultilineSnippet"
 							x-cloak=""
-							x-on:click="copyAgentCommand"
 						>
-							<CopyIcon x-show="snippetNotCopied" />
-							<CheckIcon x-show="snippetCopied" x-cloak="" />
-						</IconButton>
-					</div>
+							<pre class="help__command">
+								<code x-text="agentSnippetCode" />
+							</pre>
+							<IconButton
+								label="Copy JSON"
+								x-show="canCopy"
+								x-cloak=""
+								x-on:click="copyAgentCommand"
+							>
+								<CopyIcon x-show="snippetNotCopied" />
+								<CheckIcon x-show="snippetCopied" x-cloak="" />
+							</IconButton>
+						</div>
+					</TabPanel>
 
 					<Button
 						variant="ghost"
