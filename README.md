@@ -15,16 +15,23 @@
 
 <p align="center">
   <b>Available in</b>
-  <a href="https://github.com/francyfox/PleiadesSpectra/releases/latest"><img alt="Chrome" src="https://img.shields.io/badge/Chrome-zip-4285f4?style=flat-square&logo=googlechrome&logoColor=white"></a>
+  <a href="https://chromewebstore.google.com/detail/pleiades-spectra/okbondmganldhfihknkopcgjfgckhiji"><img alt="Chrome" src="https://img.shields.io/badge/Chrome-Web%20Store-4285f4?style=flat-square&logo=googlechrome&logoColor=white"></a>
   <a href="https://github.com/francyfox/PleiadesSpectra/releases/latest"><img alt="Firefox: not working yet" src="https://img.shields.io/badge/Firefox-not%20working%20yet-9ca3af?style=flat-square&logo=firefoxbrowser&logoColor=white"></a>
 </p>
 
 <p align="center">
   <b>Right now only the Chrome version works.</b> The Firefox build is in the release too, but it has not been made to
   work yet.<br>
-  Not in the browser stores yet: download the Chrome zip from the
-  <a href="https://github.com/francyfox/PleiadesSpectra/releases/latest">latest release</a> and load it as in
-  <a href="#2-load-the-extension">step 2</a>.
+  Install it from the <a href="https://chromewebstore.google.com/detail/pleiades-spectra/okbondmganldhfihknkopcgjfgckhiji">Chrome Web Store</a>,
+  then <a href="#1-run-the-server-and-the-demo">run the server</a>.
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/02Xjs8ajzVY">
+    <img alt="Watch the PleiadesSpectra demo video on YouTube" src="https://img.youtube.com/vi/02Xjs8ajzVY/maxresdefault.jpg" width="640">
+  </a>
+  <br>
+  <a href="https://youtu.be/02Xjs8ajzVY">▶ Watch the demo video</a>
 </p>
 
 A browser extension that turns your camera into a remote control for any web page. Entry for the Presage
@@ -129,6 +136,12 @@ bun index.js
 
 ## 2. Load the extension
 
+Chrome: install [Pleiades Spectra from the Chrome Web Store](https://chromewebstore.google.com/detail/pleiades-spectra/okbondmganldhfihknkopcgjfgckhiji),
+then open the extension's **Details** and turn on **Allow User Scripts** (the extension runs your scripts through the
+browser's user scripts API).
+
+To load it yourself instead, build it:
+
 ```sh
 bun run --cwd apps/wxt build            # Firefox: build:firefox
 ```
@@ -136,9 +149,8 @@ bun run --cwd apps/wxt build            # Firefox: build:firefox
 Or take a ready zip from the [latest release](https://github.com/francyfox/PleiadesSpectra/releases/latest) instead of building.
 
 Chrome: open `chrome://extensions`, turn on Developer mode, press **Load unpacked** and choose
-`apps/wxt/.output/chrome-mv3` (a release zip: unpack it first). Then open the extension's **Details** and turn on
-**Allow User Scripts** (the extension runs your scripts through the browser's user scripts API). `bun run dev` does the
-loading for you in a separate dev browser.
+`apps/wxt/.output/chrome-mv3` (a release zip: unpack it first). Turn on **Allow User Scripts** the same way. `bun run dev`
+does the loading for you in a separate dev browser.
 
 Firefox: **does not work yet**, use Chrome. The build exists (`build:firefox`, and a zip in the release) and Firefox 140 or
 newer loads it as a temporary add-on (`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on**), but running
